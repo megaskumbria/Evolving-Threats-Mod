@@ -218,11 +218,14 @@ public class WhiteEyes extends Zombie {
 
 	/**
 	 * How high the throw sends the player, in blocks. Each throw picks a number from min to max.
-	 * 50 and 60 are both included. Raise either end and that throw goes higher.
-	 * No Slow Falling. The landing is a normal fall, so this still kills without feather falling.
+	 * 26 and 32 are both included. Raise either end and that throw goes higher.
+	 * No Slow Falling. The landing is a normal fall.
+	 * Full netherite, no Protection, from full health, keeps about 4 hearts on a 32-block throw
+	 * and about 6 hearts on a 26-block throw. No armor still dies. Feather Falling softens it more.
+	 * 50 to 60 killed that same netherite set outright.
 	 */
-	public static final int THROW_BLOCKS_MIN = 50;
-	public static final int THROW_BLOCKS_MAX = 60;
+	public static final int THROW_BLOCKS_MIN = 26;
+	public static final int THROW_BLOCKS_MAX = 32;
 
 	/**
 	 * Seconds from one throw to the next. 30.

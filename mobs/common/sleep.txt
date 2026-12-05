@@ -33,14 +33,16 @@ After 20, every 4 points removes 10%. It never falls below 10%.
   0 = 100%, 2 = 92%, 4 = 84%, 16 = 36%, 20 = 20%, 24 and above = 10%.
 
 What adds points (SleepShelterMath):
-  • One fence, wall, pane, or closed gate on the path = 2.
-  • Closed wooden door = 2. Closed iron door = 4.
-    A door by itself is about 92%. The light along the same path does the real work.
-  • One earth, wood, sand, or glass block the path breaks through = 3.
-  • One stone or brick block = 4. Four of them (a short dug roof) = 16, about 36%.
-  • One obsidian or bedrock block = 8. The block is not broken.
+  • One fence, wall, pane, or closed gate on the path = 8. That alone is about 68%.
+  • Closed wooden door = 8, about 68%. Closed iron door = 12, about 52%.
+    A villager hut sits around 60–68%. Sixteen lit blocks on the same path as a wooden door reach 10%.
+  • One earth, wood, sand, or glass block the path breaks through = 10, about 60%.
+    Two of them are about 20%.
+  • One stone or brick block = 12, about 52%. Two of them are the 10% floor.
+  • One obsidian or bedrock block = 16, about 36%. The block is not broken.
+    Two of them are the 10% floor.
   • One lit block on the path (light 8 or brighter, a torch) = 1.
-    Forty lit blocks are 40 points. A door (2) plus two fences (4) plus those 40 sits at 10%.
+    A wooden door (8) plus sixteen lit blocks is 24, the 10% floor.
     Torches off to the side, on a path the night does not use, add nothing.
   • Stairs and ladders are a walk. They are not a wall.
   • Open night ground is about light 4, so it adds nothing. Open ground is 100%.
@@ -84,12 +86,14 @@ CHECK
 ----
 1. Stand in the open at night and use the bed. You are hit, and the time does not jump to morning.
 2. Try the same bed again the same night. You are refused.
-3. Sleep where the weakest path has a door, two fences, and a long lit stretch.
-   /evolvingthreats sleep while standing there should show a small percent, down to about 10%.
-   Most nights the morning comes. About one night in ten does not, even in a fortress.
+3. Sleep in a villager hut. /evolvingthreats sleep should show about 60–68%, not 10%.
+   A wooden door alone is about 68%. One wood or glass block is about 60%. One stone block is about 52%.
+   The 10% floor is a long lit path, or two stone blocks on the way in.
+   Most nights in a fortress the morning comes. About one night in ten does not.
 4. Stand on the bed block and run /evolvingthreats sleep. The chat shows the percent and one roll.
    The command uses the block under your feet. If that roll would wake you and a door or a wall is the way in,
    it also says the way in would break. Nothing appears.
-5. Dig a few blocks down under stone and sleep there. Four stone blocks are about 36%, not a sure night.
-   A closed wooden door alone is about 92%. The door is gone on a failed night, and the mobs are beside the bed.
+5. Dig a few blocks down under stone and sleep there. One stone block on the way in is about 52%.
+   Two stone blocks are about 10%. A closed wooden door alone is about 68%.
+   The door is gone on a failed night, and the mobs are beside the bed.
    A stone wall loses two blocks. The rest of a thick wall stays.

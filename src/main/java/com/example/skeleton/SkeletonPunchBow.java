@@ -3,13 +3,11 @@ package com.example.skeleton;
 import com.example.advancement.AdvancementMoments;
 import com.example.advancement.ModAdvancements;
 import com.example.threat.ThreatScale;
-import com.example.threat.ThreatTable;
 
 import com.example.entity.TacticianSkeletonEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -26,51 +24,67 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Normal skeletons and strays sometimes get a bow with Punch V or VI.
- * Vanilla caps at II; the captain has IV separately. This bow knocks back farther still.
- * Such bows never drop for the player — no chance, no Looting.
- * Punch I–II from normal enchants can still drop as before.
+ * Normal skeletons and strays sometimes get a bow with Punch III–VIII.
+ * Vanilla caps at II. This only knocks the player back farther; arrow damage is unchanged.
+ * III and higher never drop. Punch I–II from normal enchants can still drop as before.
+ * Captain (IV) and Basilisk (XX) have their own bows and skip this roll.
  */
 public final class SkeletonPunchBow {
 
 	// ===================== SETTINGS (change these numbers) =====================
 
 	/**
-	 * Enable punch bows. false — new skeletons do not get V/VI.
+	 * Enable strong punch bows. false — new skeletons do not get III–VIII.
 	 * Already given bows still never drop regardless of this flag.
 	 */
 	public static final boolean ENABLED = true;
 
 	/**
-	 * Chance (0.0–1.0) for Punch V or VI on a bow skeleton or stray.
-	 * 0.12 = 12% on day 100 (GROWING: 10× lower at start). Disabled until
-	 * ThreatTable.STRONG_BOW_DAY (20). Rolled after normal enchants. Captain, escorts, and tactician skip this roll.
+	 * Chance (0.0–1.0) that a skeleton or stray who still holds a bow gets Punch III–VIII.
+	 * 0.12 = 12% on day 100 at full moon. GROWING from day 0: about 1.2% at the start (one tenth).
+	 * The moon shifts it. Rolled after normal enchants. Captain, escorts, and tactician skip this roll.
 	 * 1.0 = every bow skeleton. 0 = never grant.
 	 */
 	public static final float CHANCE = 0.12f;
 
-	/** Punch V. Stronger than captain IV — player flies farther. */
-	public static final int PUNCH_LEVEL_V = 5;
-
-	/** Punch VI. Rarer than V and hits harder. */
-	public static final int PUNCH_LEVEL_VI = 6;
+	/** Lowest strong Punch. 3 = III. Raise it and early skeletons skip the weak end of this roll. */
+	public static final int PUNCH_LEVEL_MIN = 3;
 
 	/**
-	 * Among strong punch bows: weight for V vs VI.
-	 * 3 and 1 = 75% get V, 25% get VI.
-	 * VI weight 0 = always V.
+	 * Highest strong Punch. 8 = VIII. The player flies farther than at VII.
+	 * Command {@code /etpunch} spawns this level.
 	 */
-	public static final int LEVEL_V_WEIGHT = 3;
+	public static final int PUNCH_LEVEL_MAX = 8;
 
-	/** See LEVEL_V_WEIGHT. */
-	public static final int LEVEL_VI_WEIGHT = 1;
+	/** Punch V. Command {@code /etpunch v} spawns this level. */
+	public static final int PUNCH_LEVEL_V = 5;
+
+	/**
+	 * How often levels III, IV, V, VI, VII, VIII are picked on day 0.
+	 * 8, 2, 0, 0, 0, 0 = about 80% III and 20% IV. A 0 means that level does not appear yet.
+	 * Raise a later number to meet that level from the first day.
+	 */
+	public static final double[] LEVEL_WEIGHTS_START = { 8, 2, 0, 0, 0, 0 };
+
+	/**
+	 * Same six levels on day 100 at full moon. Numbers are weights, not percents.
+	 * 2, 4, 8, 10, 8, 6 = III is uncommon, VI is the most common, VIII is about one in six of these bows.
+	 * Days and the moon blend START into END. A bigger END number makes that level show up more often late.
+	 */
+	public static final double[] LEVEL_WEIGHTS_END = { 2, 4, 8, 10, 8, 6 };
 
 	/**
 	 * Bows with Punch at this level or higher never drop.
-	 * 5 = V and VI never drop. Normal I–II (vanilla max) drop as before.
+	 * 3 = III through VIII never drop. Normal I–II (vanilla max) drop as before.
 	 * Set 1 if no Punch bow should ever drop.
 	 */
-	public static final int MIN_LEVEL_THAT_NEVER_DROPS = 5;
+	public static final int MIN_LEVEL_THAT_NEVER_DROPS = 3;
+
+	/**
+	 * Punch this high grants the "Too far" advancement when the arrow hits.
+	 * 5 = V, VI, VII and VIII. III and IV knock back less and do not count.
+	 */
+	public static final int ADVANCEMENT_MIN_LEVEL = 5;
 
 	// ========================================================================
 
@@ -81,7 +95,7 @@ public final class SkeletonPunchBow {
 
 	/**
 	 * Command spawn at position with this bow — no chance roll.
-	 * level — {@link #PUNCH_LEVEL_V} or {@link #PUNCH_LEVEL_VI}.
+	 * level — from {@link #PUNCH_LEVEL_MIN} (III) to {@link #PUNCH_LEVEL_MAX} (VIII).
 	 * false — could not create skeleton.
 	 */
 	public static boolean spawn(ServerLevel level, Vec3 pos, @Nullable LivingEntity lookAt, int punchLevel) {
@@ -112,7 +126,7 @@ public final class SkeletonPunchBow {
 
 	/** Puts a bow with the given Punch level in main hand. Never drops. */
 	private static void giveBow(AbstractSkeleton skeleton, int punchLevel) {
-		int level = punchLevel >= PUNCH_LEVEL_VI ? PUNCH_LEVEL_VI : PUNCH_LEVEL_V;
+		int level = Math.max(PUNCH_LEVEL_MIN, Math.min(PUNCH_LEVEL_MAX, punchLevel));
 		ItemStack bow = new ItemStack(Items.BOW);
 		var holder = skeleton.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PUNCH);
 		EnchantmentHelper.updateEnchantments(bow, mutable -> mutable.set(holder, level));
@@ -128,16 +142,11 @@ public final class SkeletonPunchBow {
 	}
 
 	/**
-	 * End of skeleton loadout. If holding a bow and roll succeeds — add Punch V or VI.
-	 * Other bow enchants (Power, Flame) remain.
+	 * End of skeleton loadout. If holding a bow and the roll succeeds — set Punch III–VIII.
+	 * The level rises with the day. Other bow enchants (Power, Flame) remain.
 	 */
 	public static void tryApply(AbstractSkeleton skeleton) {
 		if (!ENABLED || CHANCE <= 0.0f) {
-			return;
-		}
-		// "Stronger than vanilla enchants": none until STRONG_BOW_DAY,
-		// then chance grows from start to end of scale with moon.
-		if (!ThreatScale.reached(skeleton.level(), ThreatTable.STRONG_BOW_DAY)) {
 			return;
 		}
 		EquipmentSlot slot = bowSlot(skeleton);
@@ -145,7 +154,7 @@ public final class SkeletonPunchBow {
 				|| skeleton.getRandom().nextFloat() >= ThreatScale.dangerousChance(skeleton.level(), CHANCE)) {
 			return;
 		}
-		int level = rollLevel(skeleton.getRandom());
+		int level = rollLevel(skeleton);
 		if (level <= 0) {
 			return;
 		}
@@ -174,7 +183,7 @@ public final class SkeletonPunchBow {
 		}
 	}
 
-	/** Arrow already hit. A shield block and Punch below {@link #MIN_LEVEL_THAT_NEVER_DROPS} do not count. */
+	/** Arrow already hit. A shield block and Punch below {@link #ADVANCEMENT_MIN_LEVEL} do not count. */
 	public static void onArrowHit(AbstractArrow arrow, Entity hit) {
 		if (!(hit instanceof ServerPlayer player) || player.isBlocking()) {
 			return;
@@ -182,7 +191,7 @@ public final class SkeletonPunchBow {
 		if (!(arrow.getOwner() instanceof AbstractSkeleton skeleton)) {
 			return;
 		}
-		if (AdvancementMoments.punchStrongEnough(highestPunch(skeleton), MIN_LEVEL_THAT_NEVER_DROPS)) {
+		if (AdvancementMoments.punchStrongEnough(highestPunch(skeleton), ADVANCEMENT_MIN_LEVEL)) {
 			ModAdvancements.onHardPunch(player);
 		}
 	}
@@ -197,17 +206,21 @@ public final class SkeletonPunchBow {
 		return best;
 	}
 
-	private static int rollLevel(RandomSource random) {
-		int v = Math.max(0, LEVEL_V_WEIGHT);
-		int vi = Math.max(0, LEVEL_VI_WEIGHT);
-		int total = v + vi;
-		if (total <= 0) {
-			return PUNCH_LEVEL_V;
+	/** III on day 0 most of the time. By day 100 the weight has shifted up to VIII. */
+	private static int rollLevel(AbstractSkeleton skeleton) {
+		int index = ThreatScale.pickWeighted(
+				skeleton.level(),
+				skeleton.getRandom(),
+				LEVEL_WEIGHTS_START,
+				LEVEL_WEIGHTS_END);
+		int level = PUNCH_LEVEL_MIN + index;
+		if (level > PUNCH_LEVEL_MAX) {
+			return PUNCH_LEVEL_MAX;
 		}
-		if (random.nextInt(total) < v) {
-			return PUNCH_LEVEL_V;
+		if (level < PUNCH_LEVEL_MIN) {
+			return PUNCH_LEVEL_MIN;
 		}
-		return PUNCH_LEVEL_VI;
+		return level;
 	}
 
 	private static @Nullable EquipmentSlot bowSlot(AbstractSkeleton skeleton) {

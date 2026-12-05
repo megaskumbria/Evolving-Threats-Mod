@@ -69,41 +69,42 @@ class SleepShelterMathTest {
 	}
 
 	@Test
-	void aWoodenDoorIsTwoPoints() {
+	void aWoodenDoorIsEightPoints() {
 		Grid grid = ground(6);
 		ring(grid, 3, SleepShelterMath.Kind.STONE);
 		grid.kind.put(key(3, 1, 0), SleepShelterMath.Kind.WOOD_DOOR);
 		grid.kind.put(key(3, 2, 0), SleepShelterMath.Kind.WOOD_DOOR);
 		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 1, 0, 6, 8);
-		assertEquals(2.0, route.points(), 1.0e-9);
-		assertEquals(0.92, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
+		assertEquals(8.0, route.points(), 1.0e-9);
+		assertEquals(0.68, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
 		assertBreach(route, 3, 1, 0, 3, 2, 0);
 	}
 
 	@Test
-	void anIronDoorIsFourPoints() {
+	void anIronDoorIsTwelvePoints() {
 		Grid grid = ground(6);
-		// Obsidian, not stone: a stone block is also 4, so the door would not be the only cheap way.
+		// Obsidian, not stone: a stone block is also 12, so the door would not be the only cheap way.
 		ring(grid, 3, SleepShelterMath.Kind.TOUGH);
 		grid.kind.put(key(3, 1, 0), SleepShelterMath.Kind.IRON_DOOR);
 		grid.kind.put(key(3, 2, 0), SleepShelterMath.Kind.IRON_DOOR);
 		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 1, 0, 6, 8);
-		assertEquals(4.0, route.points(), 1.0e-9);
+		assertEquals(12.0, route.points(), 1.0e-9);
+		assertEquals(0.52, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
 		assertBreach(route, 3, 1, 0, 3, 2, 0);
 	}
 
 	@Test
-	void twoFencesAddFour() {
+	void twoFencesAreSixteenPoints() {
 		Grid grid = ground(8);
 		ring(grid, 2, SleepShelterMath.Kind.FENCE);
 		ring(grid, 4, SleepShelterMath.Kind.FENCE);
 		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 1, 0, 8, 8);
-		assertEquals(4.0, route.points(), 1.0e-9);
-		assertEquals(0.84, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
+		assertEquals(16.0, route.points(), 1.0e-9);
+		assertEquals(0.36, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
 	}
 
 	@Test
-	void fourStoneBlocksOnTheColumnAreSixteenPoints() {
+	void fourStoneBlocksOnTheColumnSitOnTheFloor() {
 		Grid grid = new Grid();
 		for (int x = -6; x <= 6; x++) {
 			for (int z = -6; z <= 6; z++) {
@@ -115,8 +116,8 @@ class SleepShelterMathTest {
 			grid.kind.put(key(0, y, 0), SleepShelterMath.Kind.STONE);
 		}
 		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 1, 0, 6, 16);
-		assertEquals(16.0, route.points(), 1.0e-9);
-		assertEquals(0.36, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
+		assertEquals(48.0, route.points(), 1.0e-9);
+		assertEquals(0.10, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
 		assertTrue(route.breach() != null);
 	}
 
@@ -155,8 +156,8 @@ class SleepShelterMathTest {
 			wall(grid, i, -5, SleepShelterMath.Kind.FENCE);
 		}
 		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 5, 0, 8, 16);
-		assertEquals(6.0, route.points(), 1.0e-9);
-		assertEquals(0.76, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
+		assertEquals(20.0, route.points(), 1.0e-9);
+		assertEquals(0.20, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
 		assertTrue(route.breach() != null);
 	}
 
@@ -172,8 +173,8 @@ class SleepShelterMathTest {
 			wall(grid, 5, i, SleepShelterMath.Kind.FENCE);
 		}
 		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 5, 0, 8, 16);
-		assertEquals(4.0, route.points(), 1.0e-9);
-		assertEquals(0.84, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
+		assertEquals(12.0, route.points(), 1.0e-9);
+		assertEquals(0.52, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
 	}
 
 	@Test
@@ -216,8 +217,8 @@ class SleepShelterMathTest {
 			}
 		}
 		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 4, 0, 8, 16);
-		assertEquals(4.0, route.points(), 1.0e-9);
-		assertEquals(0.84, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
+		assertEquals(12.0, route.points(), 1.0e-9);
+		assertEquals(0.52, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
 	}
 
 	private static void assertBreach(SleepShelterMath.Route route, int x, int y, int z, int x2, int y2, int z2) {

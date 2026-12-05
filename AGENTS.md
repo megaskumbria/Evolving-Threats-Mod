@@ -94,7 +94,7 @@ Paths in the table are under `src/main/java/com/example/`.
 | Captain | `skeleton/SkeletonCaptain.java` | `mobs/skeletons/captain.txt` |
 | Basilisk | `skeleton/BasiliskSkeleton.java` | `mobs/skeletons/basilisk.txt` |
 | Horseman | `skeleton/SkeletonHorseman.java` | `mobs/skeletons/horseman.txt` |
-| Punch bow V–VI | `skeleton/SkeletonPunchBow.java` | `mobs/skeletons/punch-bow.txt` |
+| Punch bow III–VIII | `skeleton/SkeletonPunchBow.java` | `mobs/skeletons/punch-bow.txt` |
 | Jack-o’-lantern (skeleton copy) | `beacon/JackLanternBeacon.java` | `mobs/skeletons/jack-o-lantern.txt` |
 | Spawner head (skeleton copy) | `spawnerhead/SpawnerHeadMob.java` | `mobs/skeletons/spawner-head.txt` |
 | Ritual band (skeleton copy) | `ritual/RitualBand.java` | `mobs/skeletons/ritual-band.txt` |
@@ -159,6 +159,7 @@ Paths in the table are under `src/main/java/com/example/`.
 | Shulker closed shell | `shulker/ShulkerShellDurability.java` | `mobs/shulkers/closed-shell.txt` |
 | Piglin brute health | `piglin/PiglinBruteHealth.java` | `mobs/piglins/health.txt` |
 | Hell Berserk | `piglin/HellBerserk.java` | `mobs/piglins/hell-berserk.txt` |
+| Nether band | `piglin/NetherBand.java` | `mobs/piglins/nether-band.txt` |
 | Piglin brute armor damage | `piglin/PiglinBruteArmorHit.java` | `mobs/piglins/armor-damage.txt` |
 | White Eyes | `whiteeyes/WhiteEyes.java`, `WhiteEyesNight.java` | `mobs/whiteeyes/white-eyes.txt` |
 

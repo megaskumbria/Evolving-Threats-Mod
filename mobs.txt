@@ -52,7 +52,7 @@ Double XP for killing any hostile mob. A bare mob usually gives 10 instead of 5.
 - Skeleton captain with escort — FROM DAY 60, FIXED CHANCE
 - Spawner on head; every second hit summons two — GROWING
 - Tactician: charges after harmful arrow hit — GROWING
-- Stronger-than-vanilla enchants, not in loot — FROM DAY 20, GROWING
+- Bow punch III–VIII, not in loot — GROWING
 - Disarm on hit chance — FIXED
 - Rare Basilisk: extreme bow, armor, black shield, 100 HP — FROM DAY 80, FIXED CHANCE
 - Bastion like zombie variant — FROM DAY 60, FIXED CHANCE
@@ -126,6 +126,7 @@ Double XP for killing any hostile mob. A bare mob usually gives 10 instead of 5.
 - Golden axe disables shield 5 s; wooden does not — FIXED
 - 60 HP instead of 50 — FIXED
 - Hell Berserk in the Nether — FIXED
+- Nether band at the base: piglins, hell berserks, hoglins — FIXED
 
 18. Magma cube
 - Sets player on fire — FIXED
@@ -148,7 +149,7 @@ Other changes:
 - Ritual bands with unique abilities — FIXED
 - Sieges on bases; cannot sleep that night — FROM DAY 25
 - White Eyes on night 100, then every 100 nights, until killed — FROM DAY 100
-- Bed does not skip a night for free. The weakest path within 60 blocks sets the chance: each fence, door, wall, and lit block on that path. Four stone blocks are about 36%. The chance never falls below 10% and does not grow with the day — FIXED
+- Bed does not skip a night for free. The weakest path within 60 blocks sets the chance: each fence, door, wall, and lit block on that path. The chance never falls below 10% and does not grow with the day — FIXED
 - Undead siege mix (zombies, skeletons, creepers, spiders, witches, phantoms); no drowned/slimes — FROM DAY 25
 - Wither skeletons in siege only if someone visited Nether once per world — FIXED
 - Illager siege 25% from day 40 — FIXED

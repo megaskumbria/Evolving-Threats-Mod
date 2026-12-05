@@ -4,6 +4,7 @@ import com.example.advancement.ModAdvancements;
 import com.example.command.EvolvingThreatsCommands;
 import com.example.golem.DamagedGolem;
 import com.example.piglin.HellBerserk;
+import com.example.piglin.NetherBandEvents;
 import com.example.illager.IllagerPatrolEvents;
 import com.example.item.ModItems;
 import com.example.raid.RaidAnchorEvents;
@@ -41,6 +42,7 @@ public class EvolvingThreats implements ModInitializer {
 		DamagedGolem.register();
 		WhiteEyes.register();
 		HellBerserk.register();
+		NetherBandEvents.register();
 		WhiteEyesEvents.register();
 		EvolvingThreatsCommands.register();
 		RaidAnchorEvents.register();

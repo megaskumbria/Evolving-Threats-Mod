@@ -76,9 +76,13 @@ public final class DynamiteCreeper {
 	/*Pause between throws, seconds. 8 = one dynamite every 8 seconds. */
 	public static final int THROW_COOLDOWN_SECONDS = 8;
 
-	/*Dynamite fuse: minimum and maximum, seconds (random number between them). 2 and 3 = explosion in 2-3 seconds. */
+	/*
+	 Dynamite fuse, seconds. 2 and 2 = always 2 seconds from the throw.
+	 With a 1 second sit at the feet, a longer fuse just leaves it hissing on the ground
+	 after a short flight, and a sprinting player always gets clear.
+	 */
 	public static final int FUSE_MIN_SECONDS = 2;
-	public static final int FUSE_MAX_SECONDS = 3;
+	public static final int FUSE_MAX_SECONDS = 2;
 
 	/*Retreat rate (1.0 = usual cryper step, 1.2 = slightly faster escapes). */
 	public static final double RETREAT_SPEED = 1.2;
@@ -94,11 +98,13 @@ public final class DynamiteCreeper {
 	public static final double THROW_BLOCKS_PER_TICK = 0.70;
 
 	/**
-	 How many tics before the explosion dynamite should already be at the feet.
-	 8 = 0.4 seconds lies on the ground next to the player, then explodes.
-	 Less - the explosion is still in flight. More is longer, the player will have time to leave.
+	 * How many ticks before the explosion the dynamite should already be at the feet.
+	 * 20 = 1 second hissing on the ground (20 ticks = 1 second).
+	 * A player already sprinting often gets clear. A player mining a wall usually does not.
+	 * Less — it blows up almost as it lands. More — longer to run or knock the TNT away.
+	 * If the fuse is shorter than this plus the flight, the throw gets faster so it still sits before it blows.
 	 */
-	public static final int LAND_BEFORE_EXPLODE_TICKS = 8;
+	public static final int LAND_BEFORE_EXPLODE_TICKS = 20;
 
 	/**
 	 Random shift of the drop point, blocks. 0.4 = almost the player, but not the perfect sniper.

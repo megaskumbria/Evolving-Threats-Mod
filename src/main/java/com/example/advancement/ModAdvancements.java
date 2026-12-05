@@ -234,7 +234,7 @@ public final class ModAdvancements {
 	 *   <li>far_shot — 8 arrows, 40 xp. The arrow hit from past a normal bow's reach.</li>
 	 *   <li>half_size — 4 bones, 25 xp. You killed a skeleton at half size.</li>
 	 *   <li>three_effects — 1 diamond, 150 xp. One arrow put three effects on you and he drew a sword.</li>
-	 *   <li>hard_punch — slow falling potion (1:30, {@code minecraft:slow_falling}), 100 xp. Punch V or VI hit you.</li>
+	 *   <li>hard_punch — slow falling potion (1:30, {@code minecraft:slow_falling}), 100 xp. Punch V or higher hit you.</li>
 	 *   <li>all_turned — invisibility potion (3:00, {@code minecraft:invisibility}), 200 xp. Others came after the glowing arrow.</li>
 	 *   <li>fire_followed — 4 fire charges, 100 xp. The extra fire arrow hit you.</li>
 	 *   <li>arrow_volley — 1 shield, 150 xp. Two or more arrows from one volley hit you.</li>
@@ -754,7 +754,7 @@ public final class ModAdvancements {
 		}
 	}
 
-	/** Punch V or VI just hit this player. A blocked shot does not count. */
+	/** Punch V or higher just hit this player. A blocked shot does not count. */
 	public static void onHardPunch(ServerPlayer player) {
 		if (!player.isSpectator()) {
 			grant(player, HARD_PUNCH);

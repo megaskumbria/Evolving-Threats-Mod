@@ -50,8 +50,9 @@ WHAT HE DOES
    He keeps walking while he aims. Punch 5 throws you. About 2 hearts through full netherite with no Protection.
    Protection makes it less. A shield stops the arrow. The bow never drops.
    In water or lava the wait is gone: he shoots again as soon as the arrow leaves, while he can still see you.
-6. Throw: within 5 blocks, every 30 seconds, 50 to 60 blocks up. He does not stop to do it.
+6. Throw: within 5 blocks, every 30 seconds, 26 to 32 blocks up. He does not stop to do it.
    No Slow Falling. The landing is a normal fall. A shield does not stop it.
+   Full netherite with no Protection, from full health, keeps about 4 to 6 hearts. No armor still dies.
 7. Second phase at 150 health (75 hearts): one blaze shot and smoke. He walks faster, 0.40 instead of 0.30.
    The sword does not hit harder. From then on he also lights fire and throws the wither bottle.
    Fire: a 3×3 under you if you are farther than 4 blocks and standing on the ground. It stays lit 5 seconds even on stone.
@@ -76,7 +77,7 @@ MOVE_SPEED — 0.30 before that. PHASE2_MOVE_SPEED — 0.40 after.
 SWORD_DAMAGE — 10 before armor. SWORD_REACH — 2 blocks.
 BOW_DAMAGE — 12 before armor. BOW_GAP_MIN_SECONDS / BOW_GAP_MAX_SECONDS — 14 and 16.
 FLUID_BOW_GAP_SECONDS — 0 = no wait between shots in water or lava. BOW_DRAW_SECONDS — 1. BOW_PUNCH — 5.
-THROW_RANGE — 5 blocks. THROW_BLOCKS_MIN / THROW_BLOCKS_MAX — 50 and 60. THROW_GAP_SECONDS — 30.
+THROW_RANGE — 5 blocks. THROW_BLOCKS_MIN / THROW_BLOCKS_MAX — 26 and 32. THROW_GAP_SECONDS — 30.
 THROW_AFTER_TELEPORT_SECONDS — 6.
 FIRE_MIN — 4 blocks. FIRE_PATCH — 3. FIRE_HOLD_SECONDS — 5.
 FIRE_GAP_SECONDS — 14. FIRE_GAP_PHASE2_SECONDS — 9.

@@ -49,7 +49,6 @@ Phases: 0 full moon, 4 new moon (same as HUD icons: moon_0 … moon_7).
 
 WHAT TURNS ON FROM WHICH DAY (FIXED + day; moon does not matter)
 ----------------------------------------------------------------
-  Day 20 ... skeletons with Punch bow enchantments V–VI (stronger than vanilla)
   Day 25 ... first siege; then every 10–15 days, more often on nights near full moon,
              no sieges on new moon.
              No drowned or slimes in sieges.
@@ -96,7 +95,7 @@ Spawn potion buffs ................ almost none (96/3/1/0/0/0) → 50/24/13/7/4/
 Special abilities (start = 10% of max):
     TNT zombie 4%, jack-o-lantern beacon 1%, spawner on head 0.5% (and wither skeletons 0.5%),
     harmful arrows 20%, fast bow 15%, tactician skeleton 5%,
-    dispenser on skeleton head 2%, Punch 12% (from day 20),
+    dispenser on skeleton head 2%, Punch III–VIII 12% (day 0 mostly III, day 100 up to VIII),
     netherite wither skeleton sword in Nether 15% (stone for the rest; netherite does not drop)
     — numbers here are “end”; on day 0 each is 10× lower.
 Wither skeleton sword enchants ..... same as “weapon enchants” above: 1% → 70%, strength grows too.
@@ -111,6 +110,9 @@ WHAT DOES NOT CHANGE (FIXED)
 Phantoms, creepers, spiders, slimes, witches, vindicators, pillagers, drowned, ravagers,
 shulkers, piglin brute, magma cube, enderman, patrols, hostile golems, floating tools,
 ritual groups. They work from day 0 as before.
+Nether band (gold piglins, hell berserks, hoglins at the base) is FIXED. It does not grow with the day
+and does not use a day threshold. Its own trip counter starts when someone enters the Nether.
+See mobs/piglins/nether-band.txt.
 Mirror: 0.3% from day 0, moon ignored. See mirror.txt.
 Random-arrow skeleton: 1% from day 0, moon ignored. See mobs/skeletons/random-arrows.txt.
 Sniper skeleton: 1 in 500 from day 0, moon ignored. See mobs/skeletons/sniper.txt.

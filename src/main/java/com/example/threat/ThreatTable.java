@@ -25,9 +25,6 @@ public final class ThreatTable {
 	 */
 	public static final int SIEGE_ILLAGER_DAY = 40;
 
-	/** Skeletons with Punch bow enchant V–VI ("stronger than vanilla"). None before this day. */
-	public static final int STRONG_BOW_DAY = 20;
-
 	/** Zombies seek light and break it. */
 	public static final int LIGHT_SEEK_DAY = 40;
 

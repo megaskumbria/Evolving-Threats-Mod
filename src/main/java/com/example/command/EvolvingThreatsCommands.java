@@ -33,6 +33,7 @@ import com.example.skeleton.SniperSkeleton;
 import com.example.skeleton.TacticianSkeleton;
 import com.example.golem.DamagedGolem;
 import com.example.piglin.HellBerserk;
+import com.example.piglin.NetherBand;
 import com.example.spawnerhead.SpawnerHeadMob;
 import com.example.sleep.SleepShelter;
 import com.example.threat.ThreatEvents;
@@ -152,7 +153,7 @@ public final class EvolvingThreatsCommands {
 				.then(Commands.literal("berserk")
 						.executes(ctx -> spawnHellBerserk(ctx.getSource())))
 				.then(Commands.literal("punch")
-						.executes(ctx -> spawnPunchBow(ctx.getSource(), SkeletonPunchBow.PUNCH_LEVEL_VI))
+						.executes(ctx -> spawnPunchBow(ctx.getSource(), SkeletonPunchBow.PUNCH_LEVEL_MAX))
 						.then(Commands.literal("v")
 								.executes(ctx -> spawnPunchBow(ctx.getSource(), SkeletonPunchBow.PUNCH_LEVEL_V))))));
 
@@ -223,6 +224,9 @@ public final class EvolvingThreatsCommands {
 				.executes(ctx -> revealAdvancements(ctx.getSource()))));
 
 		// Points, wake chance, and one dry roll for the block under your feet, as if that block were the bed.
+		dispatcher.register(root.then(Commands.literal("netherband")
+				.executes(ctx -> netherBandStatus(ctx.getSource()))));
+
 		dispatcher.register(root.then(Commands.literal("sleep")
 				.executes(ctx -> sleepChance(ctx.getSource()))));
 
@@ -372,13 +376,17 @@ public final class EvolvingThreatsCommands {
 				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
 				.executes(ctx -> spawnHellBerserk(ctx.getSource())));
 
+		dispatcher.register(Commands.literal("etnetherband")
+				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.executes(ctx -> spawnNetherBand(ctx.getSource())));
+
 		dispatcher.register(Commands.literal("etwhiteeyes")
 				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
 				.executes(ctx -> spawnWhiteEyes(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etpunch")
 				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
-				.executes(ctx -> spawnPunchBow(ctx.getSource(), SkeletonPunchBow.PUNCH_LEVEL_VI))
+				.executes(ctx -> spawnPunchBow(ctx.getSource(), SkeletonPunchBow.PUNCH_LEVEL_MAX))
 				.then(Commands.literal("v")
 						.executes(ctx -> spawnPunchBow(ctx.getSource(), SkeletonPunchBow.PUNCH_LEVEL_V))));
 
@@ -493,9 +501,21 @@ public final class EvolvingThreatsCommands {
 			source.sendFailure(Component.literal("Could not spawn skeleton"));
 			return 0;
 		}
-		String roman = punchLevel >= SkeletonPunchBow.PUNCH_LEVEL_VI ? "VI" : "V";
+		String roman = punchRoman(punchLevel);
 		source.sendSuccess(() -> Component.literal("Spawned skeleton with Punch " + roman), true);
 		return 1;
+	}
+
+	private static String punchRoman(int level) {
+		return switch (level) {
+			case 3 -> "III";
+			case 4 -> "IV";
+			case 5 -> "V";
+			case 6 -> "VI";
+			case 7 -> "VII";
+			case 8 -> "VIII";
+			default -> Integer.toString(level);
+		};
 	}
 
 	private static int spawnFloatingTool(CommandSourceStack source) {
@@ -733,6 +753,36 @@ public final class EvolvingThreatsCommands {
 
 		RaidAnchor.spawnRaid(level, pos, hunter);
 		source.sendSuccess(() -> Component.literal("Spawned raid anchor and elite minions"), true);
+		return 1;
+	}
+
+	private static int netherBandStatus(CommandSourceStack source) {
+		if (!(source.getLevel() instanceof ServerLevel level)) {
+			source.sendFailure(Component.literal("Must run on server level"));
+			return 0;
+		}
+		source.sendSuccess(() -> Component.literal(NetherBand.status(level)), false);
+		return 1;
+	}
+
+	private static int spawnNetherBand(CommandSourceStack source) {
+		if (!(source.getLevel() instanceof ServerLevel level)) {
+			source.sendFailure(Component.literal("Must run on server level"));
+			return 0;
+		}
+		if (!(source.getEntity() instanceof ServerPlayer player)) {
+			source.sendFailure(Component.literal("Only a player can call the band"));
+			return 0;
+		}
+		if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+			source.sendFailure(Component.literal("The band only appears in the overworld"));
+			return 0;
+		}
+		if (!NetherBand.summonFor(level, player)) {
+			source.sendFailure(Component.literal("No open ground for the band"));
+			return 0;
+		}
+		source.sendSuccess(() -> Component.literal("Spawned nether band"), true);
 		return 1;
 	}
 

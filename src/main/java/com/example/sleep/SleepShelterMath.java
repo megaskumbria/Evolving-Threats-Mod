@@ -50,42 +50,50 @@ public final class SleepShelterMath {
 
 	/**
 	 * Points for crossing one fence, wall, pane, or closed gate.
-	 * 2 = one fence on the cheapest path is 92% before any light is added.
+	 * 8 = one fence on the cheapest path is 68% before any light is added.
+	 * Lower = a fence barely helps. Higher = one fence is woken less often.
+	 * Past 24 points the chance sits on the 10% floor.
 	 */
-	public static final double FENCE_POINTS = 2.0;
+	public static final double FENCE_POINTS = 8.0;
 
 	/**
 	 * Points for a closed wooden door.
-	 * 2 = a door by itself is 92%. Light and fences along the same path do the real work.
+	 * 8 = a door by itself is 68%. A villager hut stays in this range.
+	 * Sixteen lit blocks on the same path bring it to the 10% floor.
+	 * Lower = the house is woken more often. Higher = a door is safer, until the 10% floor.
 	 */
-	public static final double WOOD_DOOR_POINTS = 2.0;
+	public static final double WOOD_DOOR_POINTS = 8.0;
 
 	/**
 	 * Points for a closed iron door.
-	 * 4 = an iron door by itself is 84%.
+	 * 12 = an iron door by itself is 52%.
+	 * Lower wakes you more often. At 24 points the chance sits on the 10% floor.
 	 */
-	public static final double IRON_DOOR_POINTS = 4.0;
+	public static final double IRON_DOOR_POINTS = 12.0;
 
 	/**
 	 * Points for one block of earth, wood, sand, or glass that the path breaks through.
-	 * 3 = one wooden floor on the column up to the bed is 88% before anything else.
-	 * A floor the column passes through counts. A tall tower gets safer from those floors.
+	 * 10 = one such block is 60%. A wooden hut that the path breaks through sits here.
+	 * Lower = a wooden wall or a dirt lid is woken more often.
+	 * A floor the column passes through counts. Two such blocks are 20%.
 	 */
-	public static final double SOFT_WALL_POINTS = 3.0;
+	public static final double SOFT_WALL_POINTS = 10.0;
 
 	/**
 	 * Points for one stone or brick block the path breaks through.
-	 * 4 = one block is 84%. Four blocks (a short dug roof) are 16 points, about 36%.
+	 * 12 = one block is 52%. Two blocks are the 10% floor.
+	 * Lower = a stone block on the path is woken more often.
 	 * Stone beside a tunnel the path does not enter does not count.
 	 */
-	public static final double STONE_WALL_POINTS = 4.0;
+	public static final double STONE_WALL_POINTS = 12.0;
 
 	/**
 	 * Points for one obsidian or bedrock block.
-	 * 8 = one block is 68%. Three blocks are 24 points and sit on the 10% floor.
+	 * 16 = one block is 36%. Two blocks are the 10% floor.
+	 * Lower = that block is woken more often. Higher does not go below 10%.
 	 * The block itself is not broken.
 	 */
-	public static final double TOUGH_WALL_POINTS = 8.0;
+	public static final double TOUGH_WALL_POINTS = 16.0;
 
 	/**
 	 * A path block this bright adds {@link #LIGHT_POINTS}.
@@ -96,13 +104,14 @@ public final class SleepShelterMath {
 
 	/**
 	 * Points for one lit block on the path.
-	 * 1 = forty lit blocks are 40 points. Together with a door (2) and two fences (4) that sits at 10%.
+	 * 1 = a wooden door (8) plus sixteen lit blocks on that path is 24, the 10% floor.
+	 * Higher = the same torches make the night safer. Lower = light barely helps.
 	 */
 	public static final double LIGHT_POINTS = 1.0;
 
 	/**
 	 * How many percent one point removes, up to {@link #FLAT_UNTIL}.
-	 * 4 = a wooden door (2 points) is 92%, one stone (4) is 84%, four stone (16) is 36%.
+	 * 4 = 16 points is 36%, 20 points is 20%.
 	 * Higher = the same house is woken less often. Lower = points barely help.
 	 */
 	public static final double PERCENT_PER_POINT = 4.0;

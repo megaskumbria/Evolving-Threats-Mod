@@ -1,5 +1,6 @@
 package com.example.mixin;
 
+import com.example.piglin.NetherBand;
 import com.example.skeleton.SkeletonCaptain;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -23,7 +24,8 @@ public class SquadHurtByMixin {
 	private void evolvingthreats$ignoreSquadAttacker(CallbackInfoReturnable<Boolean> cir) {
 		Mob mob = ((TargetGoalMobAccessor) (Object) this).evolvingthreats$getMob();
 		LivingEntity attacker = mob.getLastHurtByMob();
-		if (attacker != null && SkeletonCaptain.isSquadAlly(mob, attacker)) {
+		if (attacker != null && (SkeletonCaptain.isSquadAlly(mob, attacker)
+				|| (NetherBand.isMember(mob) && NetherBand.isMember(attacker)))) {
 			cir.setReturnValue(false);
 		}
 	}

@@ -1,5 +1,6 @@
 package com.example.mixin;
 
+import com.example.piglin.NetherBand;
 import com.example.skeleton.SkeletonCaptain;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -25,7 +26,8 @@ public class SquadFriendlyFireMixin {
 		if (!(source.getEntity() instanceof LivingEntity attacker)) {
 			return;
 		}
-		if (SkeletonCaptain.isSquadAlly((LivingEntity) (Object) this, attacker)) {
+		LivingEntity victim = (LivingEntity) (Object) this;
+		if (SkeletonCaptain.isSquadAlly(victim, attacker) || (NetherBand.isMember(victim) && NetherBand.isMember(attacker))) {
 			cir.setReturnValue(false);
 		}
 	}

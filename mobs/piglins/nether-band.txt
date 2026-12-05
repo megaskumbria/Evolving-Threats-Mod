@@ -1,0 +1,69 @@
+NETHER BAND
+===========
+
+Type: a squad in the overworld. Not a new mob in the menu.
+Piglins, hell berserks, and hoglins. The berserk is the same one that spawns in the Nether.
+Scale: FIXED. The day counter of the mod does not change this. The wait is its own trip counter.
+Code: piglin/NetherBand.java (who comes, how far, how the wait shrinks),
+     piglin/NetherBandSchedule.java (a later trip only pulls the day forward),
+     piglin/NetherBandData.java (the world remembers the trips),
+     piglin/NetherBandEvents.java (the tick and the portal).
+Mixins only keep the squad from fighting itself and let piglins attack a player in gold.
+Test: /etnetherband spawns them now. /evolvingthreats netherband shows the wait.
+
+
+WHAT HAPPENS
+--------------
+1. Stepping from the overworld into the Nether counts as one trip. The walk back does not.
+   An hour inside the Nether is still one trip. The End portal does not count.
+   Breaking the portal does not erase the wait. A new portal in another place is the same counter.
+2. First trip of a cycle: the band is due in 14–18 world days. Sleeping counts, same as a siege day.
+   Second trip: from today, 4–6 days, but only if that is sooner than the days already left.
+   Third trip: from today, 1–2 days, same rule.
+   Fourth trip: they are due the moment that player is back in the overworld, day or night.
+   After the band has appeared, the counter is zero again. The next trip is a first trip.
+3. They do not appear on the player. The spot is 32–48 blocks from the bed, and also 32–96 blocks
+   from the player, on the far side of that ring. No bed, or a broken bed: the point is where
+   the player is standing, and they still appear 32–48 blocks out.
+   A bed in a chunk that is not loaded yet makes them wait. They appear once that chunk is loaded
+   and a spot on the ring is close enough to the player to exist.
+   World spawn is not a home.
+4. Scheduled bands (the 14–18, 4–6, and 1–2 day waits) appear in daylight.
+   The fourth-trip band appears as soon as that player is home, even at night.
+   Neither appears on Peaceful, or while a siege warning or a siege night is open.
+   If a band is already within 96 blocks, the new one waits.
+5. 3 or 4 adult piglins in full gold. The armor does not drop. They keep the crossbow the game gave them.
+   Gold is weaker than iron, so they die sooner. The gold does not stop zombification.
+   They do not turn into zombified piglins. They do not pick gold up off the ground.
+   They attack a player who is wearing gold.
+6. 1 or 2 hell berserks. No armor. Netherite axe, rage, and wall-breaking are the same as in the Nether.
+   The 2% Nether spawn is unchanged. These are extra, called with the band.
+7. 1 or 2 adult hoglins. They do not become zoglins. They walk to the same point and attack the player.
+   Piglins do not hunt them or ride them. Berserks do not take them as a target.
+   A hit inside the band does no damage. Warped fungus still makes a hoglin retreat.
+8. Until they reach the point they do not despawn for distance. Once a player has stood within 48 blocks,
+   normal despawn applies, so a finished band can leave.
+
+
+SETTINGS (NetherBand.java)
+--------------------------
+ENABLED — false stops new bands. A band already walking still goes.
+FIRST_DAYS_MIN / FIRST_DAYS_MAX — 14 / 18, the quiet wait after one trip.
+SECOND_DAYS_MIN / SECOND_DAYS_MAX — 4 / 6, the second trip, if sooner.
+THIRD_DAYS_MIN / THIRD_DAYS_MAX — 1 / 2, the third trip, if sooner.
+PIGLIN_MIN / PIGLIN_MAX — 3 / 4.
+BERSERK_MIN / BERSERK_MAX — 1 / 2.
+HOGLIN_MIN / HOGLIN_MAX — 1 / 2.
+SPAWN_DISTANCE_MIN / SPAWN_DISTANCE_MAX — 32 / 48, the ring around the bed.
+SPAWN_DISTANCE_FROM_PLAYER_MAX — 96. Farther than this, the game would delete them. They wait instead.
+ARRIVE_BLOCKS — 12, close enough to the bed to stop marching.
+MARCH_SPEED — 1.0 is their own walk. Higher is faster.
+RELEASE_BLOCKS — 48. After a player has been this close, they may despawn later.
+NEARBY_BLOCKS — 96. Another band does not appear while one is still this close.
+
+
+IN-GAME TEST
+-------------
+/etnetherband — band now, in the overworld. Does not change the trip counter.
+/evolvingthreats netherband — how many trips, and which world day they are due.
+A real trip: overworld portal into the Nether, then look at the status. The way back does not add a second trip.

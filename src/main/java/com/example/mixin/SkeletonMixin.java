@@ -142,7 +142,7 @@ public class SkeletonMixin {
 			SniperSkeleton.equip(skeleton);
 		}
 		MobEnchantments.rollForSkeleton(skeleton);
-		// Rejection of V/VI over normal spells. The captain and 700 IQ don't get there.
+		// Punch III–VIII over normal enchants. The captain and 700 IQ don't get there.
 		SkeletonPunchBow.tryApply(skeleton);
 		boolean fullSet = RandomArmor.rollForSkeleton(skeleton);
 		MobEnchantments.rollArmorForSkeleton(skeleton);
