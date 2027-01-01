@@ -66,6 +66,13 @@ tasks.named("test") {
 	useJUnitPlatform()
 }
 
+// The jar name includes the Minecraft version, e.g. evolving-threats-1.2.6+26.4.1.jar,
+// so players can see which game version a file is for. Only the file name changes,
+// the version inside fabric.mod.json stays the same.
+tasks.named("jar") {
+	archiveVersion = "${project.version}+${project.minecraft_version}"
+}
+
 processResources {
 	def version = project.version
 	inputs.property "version", version
