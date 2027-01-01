@@ -37,7 +37,8 @@ Mob changes, rare variants, and world mechanics currently in **Evolving Threats*
 - Some Zombies spawn holding TNT, which they use to destroy obstacles.
 - Rare Zombies can spawn with a spawner on their heads. Every second hit they receive summons two additional minions.
 - Some Zombies can steal items directly from the player's hands.
-- You can be spotted from 120+ blocks away
+- Some Zombies can notice the player from a very long distance.
+- Some Zombies can notice the player through transparent blocks.
 
 **Rare variants**
 
@@ -62,6 +63,8 @@ Mob changes, rare variants, and world mechanics currently in **Evolving Threats*
 - Some Skeletons possess enchantments with levels exceeding standard vanilla limits. These enchantments cannot be obtained as loot.
 - When hit by an arrow, there is a chance that the item currently held by the player will be knocked out of their hand.
 - Some Skeletons use arrows that each inflict a random effect.
+- Some Skeletons can notice the player through transparent blocks.
+- Skeleton arrows can break glass blocks and glass panes.
 
 **Rare variants**
 
@@ -86,6 +89,7 @@ Mob changes, rare variants, and world mechanics currently in **Evolving Threats*
 - They can spawn in a charged state.
 - There is a chance for an extremely fast Creeper to spawn.
 - Some Creepers can suddenly accelerate, triggering an almost instantaneous explosion.
+- Some Creepers can notice the player through transparent blocks.
 
 **Rare variants**
 
@@ -96,6 +100,7 @@ Mob changes, rare variants, and world mechanics currently in **Evolving Threats*
 - Each Spider has a random amount of health, from **16 to 30 HP**.
 - Some Spiders can place cobwebs directly underneath the player's feet.
 - They can spawn in large groups and attack players in swarms.
+- Some Spiders can notice the player through transparent blocks.
 
 **Rare variants**
 
@@ -164,6 +169,7 @@ Mob changes, rare variants, and world mechanics currently in **Evolving Threats*
 ### Endermen
 
 - During combat, they can instantly swap positions with the player, unexpectedly changing the positions of both combatants.
+- Looking at an Enderman through a transparent block angers it, the same as looking at it in the open.
 
 ### Cave Spiders
 
@@ -185,6 +191,8 @@ Mob changes, rare variants, and world mechanics currently in **Evolving Threats*
 - Hell Berserker – a brutal Piglin with Wither Skeleton Skulls on his shoulders and a Netherite Axe in his hands. Deals massive damage and gains increased movement speed and knockback resistance when at low health.
 - On the 100th day, the White Eyes boss appears. He can teleport to you, set blocks beneath you on fire, summon reinforcements, inflict negative potion effects, destroy blocks, and phase through walls.
 - Zombies, Creepers, Skeletons, and Spiders can spot you through transparent blocks.
+- Visits to the Nether can bring Nether bands into the Overworld. More frequent visits bring a band sooner.
+- A downed player can be revived by another player. This option can be set when creating a world or with a command.
 
 **Named threats and traits**
 
