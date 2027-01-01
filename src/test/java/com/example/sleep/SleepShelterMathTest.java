@@ -6,223 +6,216 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The cheapest path to the bed, without a running game.
- * Feet are at y = 1 unless a test says otherwise. Light defaults to night (0).
- * A lit block is 8 or brighter and costs 1 point. The ground underfoot is not a wall.
+ * Bed defense without a running game.
+ * The bed is at (0, 1, 0) unless a test says otherwise. Ground is stone at y = 0.
+ * Light defaults to night (0). A lit block is 8 or brighter.
  */
 class SleepShelterMathTest {
 
+	/** Past RADIUS, so the walk can leave the yard. Outside this the map is unloaded. */
+	private static final int MAP = 64;
+
 	@Test
-	void theSlowCurveBottomsAtTenPercent() {
-		assertEquals(1.00, SleepShelterMath.wakeChance(0.0), 1.0e-9);
-		assertEquals(0.92, SleepShelterMath.wakeChance(2.0), 1.0e-9);
-		assertEquals(0.84, SleepShelterMath.wakeChance(4.0), 1.0e-9);
-		assertEquals(0.76, SleepShelterMath.wakeChance(6.0), 1.0e-9);
-		assertEquals(0.36, SleepShelterMath.wakeChance(16.0), 1.0e-9);
-		assertEquals(0.20, SleepShelterMath.wakeChance(20.0), 1.0e-9);
-		assertEquals(0.10, SleepShelterMath.wakeChance(24.0), 1.0e-9);
-		assertEquals(0.10, SleepShelterMath.wakeChance(46.0), 1.0e-9);
-		assertEquals(0.10, SleepShelterMath.wakeChance(80.0), 1.0e-9);
+	void wakeChanceFollowsTheThreeScores() {
+		assertEquals(1.00, SleepShelterMath.wakeChance(0.0, 0.0, 0.0), 1.0e-9);
+		assertEquals(1.00, SleepShelterMath.wakeChance(0.0, 0.0, 25.0), 1.0e-9);
+		assertEquals(0.85, SleepShelterMath.wakeChance(15.0, 0.0, 0.0), 1.0e-9);
+		assertEquals(0.75, SleepShelterMath.wakeChance(25.0, 0.0, 0.0), 1.0e-9);
+		assertEquals(0.60, SleepShelterMath.wakeChance(25.0, 15.0, 0.0), 1.0e-9);
+		assertEquals(0.50, SleepShelterMath.wakeChance(25.0, 25.0, 0.0), 1.0e-9);
+		assertEquals(0.35, SleepShelterMath.wakeChance(25.0, 40.0, 0.0), 1.0e-9);
+		assertEquals(0.10, SleepShelterMath.wakeChance(25.0, 40.0, 25.0), 1.0e-9);
+		assertEquals(0.10, SleepShelterMath.wakeChance(25.0, 40.0, 80.0), 1.0e-9);
 	}
 
 	@Test
 	void openGroundIsCertain() {
-		Grid grid = ground(8);
-		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 1, 0, 8, 16);
-		assertEquals(0.0, route.points(), 1.0e-9);
-		assertEquals(1.0, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
-		assertNull(route.breach());
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(ground(), 0, 1, 0);
+		assertEquals(0.0, defense.house(), 1.0e-9);
+		assertEquals(0.0, defense.yard(), 1.0e-9);
+		assertEquals(1.0, defense.wakeChance(), 1.0e-9);
+		assertNull(defense.breach());
 	}
 
 	@Test
-	void aLitApproachCostsOnePointPerBlock() {
-		Grid grid = ground(4);
-		for (int x = -4; x <= 4; x++) {
-			for (int z = -4; z <= 4; z++) {
-				grid.light.put(key(x, 1, z), 15);
-			}
-		}
-		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 1, 0, 4, 8);
-		assertEquals(4.0, route.points(), 1.0e-9);
-		assertEquals(0.84, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
-		assertNull(route.breach());
+	void lightOnOpenGroundDoesNothing() {
+		Grid grid = ground();
+		lightAll(grid);
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(grid, 0, 1, 0);
+		assertEquals(1.0, defense.wakeChance(), 1.0e-9);
+		assertEquals(0.0, defense.light(), 1.0e-9);
 	}
 
 	@Test
-	void aDarkGapBeatsALitDoor() {
-		Grid grid = ground(6);
-		ring(grid, 3, SleepShelterMath.Kind.STONE);
-		grid.kind.put(key(3, 1, 0), SleepShelterMath.Kind.WOOD_DOOR);
-		grid.kind.put(key(3, 2, 0), SleepShelterMath.Kind.WOOD_DOOR);
-		grid.kind.put(key(3, 1, 2), SleepShelterMath.Kind.AIR);
-		grid.kind.put(key(3, 2, 2), SleepShelterMath.Kind.AIR);
-		for (int x = 4; x <= 6; x++) {
-			grid.light.put(key(x, 1, 0), 15);
-		}
-		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 1, 0, 6, 8);
-		assertEquals(0.0, route.points(), 1.0e-9);
-		assertNull(route.breach());
+	void aVillagerHutIsEightyFive() {
+		Grid grid = ground();
+		hut(grid, 3, SleepShelterMath.Kind.SOFT, SleepShelterMath.Kind.WOOD_DOOR);
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(grid, 0, 1, 0);
+		assertEquals(15.0, defense.house(), 1.0e-9);
+		assertEquals(0.0, defense.yard(), 1.0e-9);
+		assertEquals(0.85, defense.wakeChance(), 1.0e-9);
+		assertBreach(defense, 3, 1, 0, 3, 2, 0);
 	}
 
 	@Test
-	void aWoodenDoorIsEightPoints() {
-		Grid grid = ground(6);
-		ring(grid, 3, SleepShelterMath.Kind.STONE);
-		grid.kind.put(key(3, 1, 0), SleepShelterMath.Kind.WOOD_DOOR);
-		grid.kind.put(key(3, 2, 0), SleepShelterMath.Kind.WOOD_DOOR);
-		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 1, 0, 6, 8);
-		assertEquals(8.0, route.points(), 1.0e-9);
-		assertEquals(0.68, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
-		assertBreach(route, 3, 1, 0, 3, 2, 0);
+	void aStoneHouseWithAnIronDoorIsSeventyFive() {
+		Grid grid = ground();
+		hut(grid, 3, SleepShelterMath.Kind.STONE, SleepShelterMath.Kind.IRON_DOOR);
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(grid, 0, 1, 0);
+		assertEquals(25.0, defense.house(), 1.0e-9);
+		assertEquals(0.75, defense.wakeChance(), 1.0e-9);
+		assertBreach(defense, 3, 1, 0, 3, 2, 0);
 	}
 
 	@Test
-	void anIronDoorIsTwelvePoints() {
-		Grid grid = ground(6);
-		// Obsidian, not stone: a stone block is also 12, so the door would not be the only cheap way.
-		ring(grid, 3, SleepShelterMath.Kind.TOUGH);
-		grid.kind.put(key(3, 1, 0), SleepShelterMath.Kind.IRON_DOOR);
-		grid.kind.put(key(3, 2, 0), SleepShelterMath.Kind.IRON_DOOR);
-		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 1, 0, 6, 8);
-		assertEquals(12.0, route.points(), 1.0e-9);
-		assertEquals(0.52, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
-		assertBreach(route, 3, 1, 0, 3, 2, 0);
+	void aWoodenDoorBeatsAStoneWall() {
+		Grid grid = ground();
+		hut(grid, 3, SleepShelterMath.Kind.STONE, SleepShelterMath.Kind.WOOD_DOOR);
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(grid, 0, 1, 0);
+		assertEquals(15.0, defense.house(), 1.0e-9);
+		assertEquals(0.85, defense.wakeChance(), 1.0e-9);
+		assertBreach(defense, 3, 1, 0, 3, 2, 0);
 	}
 
 	@Test
-	void twoFencesAreSixteenPoints() {
-		Grid grid = ground(8);
-		ring(grid, 2, SleepShelterMath.Kind.FENCE);
-		ring(grid, 4, SleepShelterMath.Kind.FENCE);
-		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 1, 0, 8, 8);
-		assertEquals(16.0, route.points(), 1.0e-9);
-		assertEquals(0.36, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
+	void aGapInTheWallBeatsTheDoor() {
+		Grid grid = ground();
+		hut(grid, 3, SleepShelterMath.Kind.STONE, SleepShelterMath.Kind.WOOD_DOOR);
+		grid.set(3, 1, 2, SleepShelterMath.Kind.AIR);
+		grid.set(3, 2, 2, SleepShelterMath.Kind.AIR);
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(grid, 0, 1, 0);
+		assertEquals(0.0, defense.house(), 1.0e-9);
+		assertEquals(1.0, defense.wakeChance(), 1.0e-9);
+		assertNull(defense.breach());
 	}
 
 	@Test
-	void fourStoneBlocksOnTheColumnSitOnTheFloor() {
-		Grid grid = new Grid();
-		for (int x = -6; x <= 6; x++) {
-			for (int z = -6; z <= 6; z++) {
-				grid.kind.put(key(x, 5, z), SleepShelterMath.Kind.STONE);
-			}
-		}
-		grid.kind.put(key(0, 0, 0), SleepShelterMath.Kind.STONE);
-		for (int y = 2; y <= 5; y++) {
-			grid.kind.put(key(0, y, 0), SleepShelterMath.Kind.STONE);
-		}
-		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 1, 0, 6, 16);
-		assertEquals(48.0, route.points(), 1.0e-9);
-		assertEquals(0.10, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
-		assertTrue(route.breach() != null);
+	void aFenceAroundTheHouseAddsTheYard() {
+		Grid grid = ground();
+		hut(grid, 3, SleepShelterMath.Kind.STONE, SleepShelterMath.Kind.IRON_DOOR);
+		ring(grid, 6, SleepShelterMath.Kind.FENCE);
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(grid, 0, 1, 0);
+		assertEquals(25.0, defense.house(), 1.0e-9);
+		assertEquals(15.0, defense.yard(), 1.0e-9);
+		assertEquals(0.60, defense.wakeChance(), 1.0e-9);
 	}
 
 	@Test
-	void aCaveTunnelIgnoresTheRockBesideIt() {
-		Grid grid = new Grid();
-		for (int x = -8; x <= 8; x++) {
-			for (int z = -2; z <= 2; z++) {
-				grid.kind.put(key(x, 0, z), SleepShelterMath.Kind.STONE);
-				grid.kind.put(key(x, 3, z), SleepShelterMath.Kind.STONE);
-				grid.kind.put(key(x, 4, z), SleepShelterMath.Kind.STONE);
-			}
-		}
-		for (int x = -8; x <= 8; x++) {
-			wall(grid, x, 2, SleepShelterMath.Kind.STONE);
-			wall(grid, x, -2, SleepShelterMath.Kind.STONE);
-		}
-		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 1, 0, 6, 16);
-		assertEquals(0.0, route.points(), 1.0e-9);
-		assertEquals(1.0, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
-		assertNull(route.breach());
+	void aGapInTheFenceDropsTheYard() {
+		Grid grid = ground();
+		hut(grid, 3, SleepShelterMath.Kind.STONE, SleepShelterMath.Kind.IRON_DOOR);
+		ring(grid, 6, SleepShelterMath.Kind.FENCE);
+		grid.set(6, 1, 0, SleepShelterMath.Kind.AIR);
+		grid.set(6, 2, 0, SleepShelterMath.Kind.AIR);
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(grid, 0, 1, 0);
+		assertEquals(25.0, defense.house(), 1.0e-9);
+		assertEquals(0.0, defense.yard(), 1.0e-9);
+		assertEquals(0.75, defense.wakeChance(), 1.0e-9);
 	}
 
 	@Test
-	void anUpperFloorUsesTheGroundFence() {
-		Grid grid = ground(8);
-		for (int x = -1; x <= 1; x++) {
-			for (int z = -1; z <= 1; z++) {
-				grid.kind.put(key(x, 4, z), SleepShelterMath.Kind.STONE);
-			}
-		}
-		for (int i = -8; i <= 8; i++) {
-			wall(grid, 5, i, SleepShelterMath.Kind.FENCE);
-			wall(grid, -5, i, SleepShelterMath.Kind.FENCE);
-			wall(grid, i, 5, SleepShelterMath.Kind.FENCE);
-			wall(grid, i, -5, SleepShelterMath.Kind.FENCE);
-		}
-		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 5, 0, 8, 16);
-		assertEquals(20.0, route.points(), 1.0e-9);
-		assertEquals(0.20, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
-		assertTrue(route.breach() != null);
+	void aStoneWallAroundTheHouseIsFifty() {
+		Grid grid = ground();
+		hut(grid, 3, SleepShelterMath.Kind.STONE, SleepShelterMath.Kind.IRON_DOOR);
+		ring(grid, 6, SleepShelterMath.Kind.STONE);
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(grid, 0, 1, 0);
+		assertEquals(25.0, defense.house(), 1.0e-9);
+		assertEquals(25.0, defense.yard(), 1.0e-9);
+		assertEquals(0.50, defense.wakeChance(), 1.0e-9);
 	}
 
 	@Test
-	void aGapInTheGroundFenceLeavesTheOpenSide() {
-		Grid grid = ground(8);
-		for (int x = -1; x <= 1; x++) {
-			for (int z = -1; z <= 1; z++) {
-				grid.kind.put(key(x, 4, z), SleepShelterMath.Kind.STONE);
-			}
-		}
-		for (int i = -8; i <= 8; i++) {
-			wall(grid, 5, i, SleepShelterMath.Kind.FENCE);
-		}
-		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 5, 0, 8, 16);
-		assertEquals(12.0, route.points(), 1.0e-9);
-		assertEquals(0.52, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
+	void aMoatOnTopOfTheWallFillsTheYard() {
+		Grid grid = ground();
+		hut(grid, 3, SleepShelterMath.Kind.STONE, SleepShelterMath.Kind.IRON_DOOR);
+		ring(grid, 6, SleepShelterMath.Kind.STONE);
+		moat(grid, 8);
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(grid, 0, 1, 0);
+		assertEquals(25.0, defense.house(), 1.0e-9);
+		assertEquals(40.0, defense.yard(), 1.0e-9);
+		assertEquals(0.35, defense.wakeChance(), 1.0e-9);
 	}
 
 	@Test
-	void stairsAreAWalkNotAWall() {
-		Grid grid = new Grid();
-		for (int x = -2; x <= 1; x++) {
-			for (int z = -2; z <= 2; z++) {
-				grid.kind.put(key(x, 0, z), SleepShelterMath.Kind.STONE);
-			}
-		}
-		for (int x = 1; x <= 6; x++) {
-			for (int z = -6; z <= 6; z++) {
-				grid.kind.put(key(x, 2, z), SleepShelterMath.Kind.STONE);
-			}
-		}
-		grid.kind.put(key(1, 1, 0), SleepShelterMath.Kind.CLIMB);
-		grid.kind.put(key(1, 2, 0), SleepShelterMath.Kind.CLIMB);
-		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 1, 0, 6, 8);
-		assertEquals(0.0, route.points(), 1.0e-9);
-		assertNull(route.breach());
+	void aLitFortressBottomsAtTen() {
+		Grid grid = ground();
+		hut(grid, 3, SleepShelterMath.Kind.STONE, SleepShelterMath.Kind.IRON_DOOR);
+		ring(grid, 6, SleepShelterMath.Kind.STONE);
+		moat(grid, 8);
+		lightAll(grid);
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(grid, 0, 1, 0);
+		assertEquals(25.0, defense.house(), 1.0e-9);
+		assertEquals(40.0, defense.yard(), 1.0e-9);
+		assertEquals(25.0, defense.light(), 1.0e-9);
+		assertEquals(0.10, defense.wakeChance(), 1.0e-9);
 	}
 
 	@Test
-	void aBoxWithNoStairIsTheColumnThroughItsFloor() {
-		Grid grid = ground(8);
-		for (int x = -1; x <= 1; x++) {
-			for (int z = -1; z <= 1; z++) {
-				grid.kind.put(key(x, 3, z), SleepShelterMath.Kind.STONE);
-				grid.kind.put(key(x, 6, z), SleepShelterMath.Kind.STONE);
-			}
-		}
-		for (int y = 4; y <= 5; y++) {
-			for (int z = -1; z <= 1; z++) {
-				grid.kind.put(key(2, y, z), SleepShelterMath.Kind.STONE);
-				grid.kind.put(key(-2, y, z), SleepShelterMath.Kind.STONE);
-			}
-			for (int x = -1; x <= 1; x++) {
-				grid.kind.put(key(x, y, 2), SleepShelterMath.Kind.STONE);
-				grid.kind.put(key(x, y, -2), SleepShelterMath.Kind.STONE);
-			}
-		}
-		SleepShelterMath.Route route = SleepShelterMath.search(grid, 0, 4, 0, 8, 16);
-		assertEquals(12.0, route.points(), 1.0e-9);
-		assertEquals(0.52, SleepShelterMath.wakeChance(route.points()), 1.0e-9);
+	void torchesWithoutAYardStopAtTen() {
+		Grid grid = ground();
+		hut(grid, 3, SleepShelterMath.Kind.STONE, SleepShelterMath.Kind.IRON_DOOR);
+		lightAll(grid);
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(grid, 0, 1, 0);
+		assertEquals(25.0, defense.house(), 1.0e-9);
+		assertEquals(0.0, defense.yard(), 1.0e-9);
+		assertEquals(10.0, defense.light(), 1.0e-9);
+		assertEquals(0.65, defense.wakeChance(), 1.0e-9);
 	}
 
-	private static void assertBreach(SleepShelterMath.Route route, int x, int y, int z, int x2, int y2, int z2) {
-		SleepShelterMath.Breach breach = route.breach();
+	@Test
+	void aDirtLidIsAVillagerHut() {
+		Grid grid = dugout(SleepShelterMath.Kind.SOFT);
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(grid, 0, -2, 0);
+		assertEquals(15.0, defense.house(), 1.0e-9);
+		assertEquals(0.85, defense.wakeChance(), 1.0e-9);
+		assertNotNull(defense.breach());
+	}
+
+	@Test
+	void aStoneLidIsSeventyFiveAtAnyDepth() {
+		Grid grid = dugout(SleepShelterMath.Kind.STONE);
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(grid, 0, -2, 0);
+		assertEquals(25.0, defense.house(), 1.0e-9);
+		assertEquals(0.75, defense.wakeChance(), 1.0e-9);
+	}
+
+	@Test
+	void anOpenStairDownIsCertain() {
+		Grid grid = dugout(SleepShelterMath.Kind.STONE);
+		// Open the lid and a step so the walk can climb out.
+		grid.set(0, 0, 0, SleepShelterMath.Kind.AIR);
+		grid.set(1, 0, 0, SleepShelterMath.Kind.AIR);
+		grid.set(1, -1, 0, SleepShelterMath.Kind.AIR);
+		grid.set(1, -2, 0, SleepShelterMath.Kind.STONE);
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(grid, 0, -2, 0);
+		assertEquals(0.0, defense.house(), 1.0e-9);
+		assertEquals(1.0, defense.wakeChance(), 1.0e-9);
+		assertNull(defense.breach());
+	}
+
+	@Test
+	void upstairsWithALadderIsTheDoor() {
+		Grid grid = twoStoreys(true);
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(grid, 0, 4, 0);
+		assertEquals(15.0, defense.house(), 1.0e-9);
+		assertEquals(0.85, defense.wakeChance(), 1.0e-9);
+	}
+
+	@Test
+	void upstairsWithoutALadderBreaksTheFloorToo() {
+		Grid grid = twoStoreys(false);
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(grid, 0, 4, 0);
+		assertEquals(25.0, defense.house(), 1.0e-9);
+		assertEquals(0.75, defense.wakeChance(), 1.0e-9);
+	}
+
+	private static void assertBreach(SleepShelterMath.Defense defense, int x, int y, int z, int x2, int y2, int z2) {
+		SleepShelterMath.Breach breach = defense.breach();
 		assertTrue(breach != null && breach.second());
 		assertEquals(x, breach.x());
 		assertEquals(y, breach.y());
@@ -232,24 +225,31 @@ class SleepShelterMathTest {
 		assertEquals(z2, breach.z2());
 	}
 
-	/** Stone under y = 1, out to the circle, so the path can walk to the edge. */
-	private static Grid ground(int radius) {
+	private static Grid ground() {
 		Grid grid = new Grid();
-		for (int x = -radius; x <= radius; x++) {
-			for (int z = -radius; z <= radius; z++) {
-				grid.kind.put(key(x, 0, z), SleepShelterMath.Kind.STONE);
+		for (int x = -MAP; x <= MAP; x++) {
+			for (int z = -MAP; z <= MAP; z++) {
+				grid.set(x, 0, z, SleepShelterMath.Kind.STONE);
 			}
 		}
 		return grid;
 	}
 
-	/** A block and the one above it, so the path cannot step over. */
-	private static void wall(Grid grid, int x, int z, SleepShelterMath.Kind kind) {
-		grid.kind.put(key(x, 1, z), kind);
-		grid.kind.put(key(x, 2, z), kind);
+	/** Closed hut. Walls and roof, door on +X. Interior is open. */
+	private static void hut(Grid grid, int wall, SleepShelterMath.Kind block, SleepShelterMath.Kind door) {
+		for (int x = -wall; x <= wall; x++) {
+			for (int z = -wall; z <= wall; z++) {
+				grid.set(x, 3, z, block);
+				if (Math.abs(x) == wall || Math.abs(z) == wall) {
+					grid.set(x, 1, z, block);
+					grid.set(x, 2, z, block);
+				}
+			}
+		}
+		grid.set(wall, 1, 0, door);
+		grid.set(wall, 2, 0, door);
 	}
 
-	/** A square ring. The path has to cross it; an open side of the map is not a way around. */
 	private static void ring(Grid grid, int at, SleepShelterMath.Kind kind) {
 		for (int i = -at; i <= at; i++) {
 			wall(grid, at, i, kind);
@@ -259,6 +259,70 @@ class SleepShelterMathTest {
 		}
 	}
 
+	private static void wall(Grid grid, int x, int z, SleepShelterMath.Kind kind) {
+		grid.set(x, 1, z, kind);
+		grid.set(x, 2, z, kind);
+	}
+
+	/** One-block ditch: the floor is gone, so the night has to jump. */
+	private static void moat(Grid grid, int at) {
+		for (int i = -at; i <= at; i++) {
+			grid.set(at, 0, i, SleepShelterMath.Kind.AIR);
+			grid.set(-at, 0, i, SleepShelterMath.Kind.AIR);
+			grid.set(i, 0, at, SleepShelterMath.Kind.AIR);
+			grid.set(i, 0, -at, SleepShelterMath.Kind.AIR);
+		}
+	}
+
+	private static void lightAll(Grid grid) {
+		for (int x = -SleepShelterMath.LIGHT_RADIUS; x <= SleepShelterMath.LIGHT_RADIUS; x++) {
+			for (int z = -SleepShelterMath.LIGHT_RADIUS; z <= SleepShelterMath.LIGHT_RADIUS; z++) {
+				int y = grid.groundY(x, z);
+				if (y != SleepShelterMath.View.NO_GROUND) {
+					grid.light.put(key(x, y, z), 15);
+				}
+			}
+		}
+	}
+
+	/** Solid ground, a 1-block room, lid on top. Bed at y = -2. */
+	private static Grid dugout(SleepShelterMath.Kind lid) {
+		Grid grid = new Grid();
+		for (int x = -MAP; x <= MAP; x++) {
+			for (int z = -MAP; z <= MAP; z++) {
+				for (int y = -4; y <= 0; y++) {
+					grid.set(x, y, z, y == 0 ? lid : SleepShelterMath.Kind.STONE);
+				}
+			}
+		}
+		grid.set(0, -2, 0, SleepShelterMath.Kind.AIR);
+		grid.set(0, -1, 0, SleepShelterMath.Kind.AIR);
+		return grid;
+	}
+
+	/**
+	 * Wood house, bed upstairs. Ground floor has a wooden door.
+	 * With a ladder the night walks down. Without one it breaks the floor.
+	 */
+	private static Grid twoStoreys(boolean ladder) {
+		Grid grid = ground();
+		hut(grid, 3, SleepShelterMath.Kind.SOFT, SleepShelterMath.Kind.WOOD_DOOR);
+		for (int x = -3; x <= 3; x++) {
+			for (int z = -3; z <= 3; z++) {
+				grid.set(x, 6, z, SleepShelterMath.Kind.SOFT);
+				if (Math.abs(x) == 3 || Math.abs(z) == 3) {
+					grid.set(x, 4, z, SleepShelterMath.Kind.SOFT);
+					grid.set(x, 5, z, SleepShelterMath.Kind.SOFT);
+				}
+			}
+		}
+		if (ladder) {
+			grid.set(0, 3, 0, SleepShelterMath.Kind.CLIMB);
+			grid.set(0, 4, 0, SleepShelterMath.Kind.CLIMB);
+		}
+		return grid;
+	}
+
 	private static long key(int x, int y, int z) {
 		return (((long) x & 0x3FFFFFFL) << 38) | (((long) y & 0xFFFL) << 26) | ((long) z & 0x3FFFFFFL);
 	}
@@ -266,9 +330,18 @@ class SleepShelterMathTest {
 	private static final class Grid implements SleepShelterMath.View {
 		final Map<Long, SleepShelterMath.Kind> kind = new HashMap<>();
 		final Map<Long, Integer> light = new HashMap<>();
+		final Map<Long, Integer> top = new HashMap<>();
+
+		void set(int x, int y, int z, SleepShelterMath.Kind value) {
+			kind.put(key(x, y, z), value);
+			top.remove(column(x, z));
+		}
 
 		@Override
 		public SleepShelterMath.Kind kind(int x, int y, int z) {
+			if (Math.abs(x) > MAP || Math.abs(z) > MAP) {
+				return SleepShelterMath.Kind.UNLOADED;
+			}
 			return kind.getOrDefault(key(x, y, z), SleepShelterMath.Kind.AIR);
 		}
 
@@ -278,8 +351,37 @@ class SleepShelterMathTest {
 		}
 
 		@Override
-		public boolean seesSky(int x, int y, int z) {
-			return false;
+		public int topY(int x, int z) {
+			if (Math.abs(x) > MAP || Math.abs(z) > MAP) {
+				return NO_GROUND;
+			}
+			return top.computeIfAbsent(column(x, z), ignored -> {
+				for (int y = 32; y >= -16; y--) {
+					SleepShelterMath.Kind here = kind.getOrDefault(key(x, y, z), SleepShelterMath.Kind.AIR);
+					if (here != SleepShelterMath.Kind.AIR) {
+						return y + 1;
+					}
+				}
+				return 1;
+			});
+		}
+
+		@Override
+		public int groundY(int x, int z) {
+			int y = topY(x, z);
+			if (y == NO_GROUND) {
+				return NO_GROUND;
+			}
+			SleepShelterMath.Kind below = kind(x, y - 1, z);
+			if (below == SleepShelterMath.Kind.AIR || below == SleepShelterMath.Kind.LAVA
+					|| below == SleepShelterMath.Kind.UNLOADED) {
+				return NO_GROUND;
+			}
+			return y;
+		}
+
+		private static long column(int x, int z) {
+			return (((long) x) << 32) ^ (z & 0xffffffffL);
 		}
 	}
 }
