@@ -1,5 +1,7 @@
 package com.example.entity.ai;
 
+import com.example.BlockSounds;
+
 import com.example.illager.RavagerWallBreak;
 import com.example.mixin.RavagerAttackAccessor;
 import net.minecraft.core.BlockPos;
@@ -111,7 +113,7 @@ public class RavagerHeadbuttGoal extends Goal {
 				hits.put(pos, done);
 				int cracks = Math.min(9, done * 9 / needed);
 				level.destroyBlockProgress(ravager.getId(), pos, cracks);
-				level.playSound(null, pos, state.getSoundType().getHitSound(), SoundSource.HOSTILE, 1.0f, 0.7f);
+				BlockSounds.hit(level, state).ifPresent(sound -> level.playSound(null, pos, sound, SoundSource.HOSTILE, 1.0f, 0.7f));
 			}
 		}
 	}

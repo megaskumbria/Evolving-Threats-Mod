@@ -15,6 +15,7 @@ import com.example.creeper.SapperCreeper;
 import com.example.creeper.ShieldBreakCreeper;
 import com.example.item.ModItems;
 import com.example.kit.SurvivalKit;
+import com.example.PhotoPose;
 import com.example.overseer.ZombieOverseer;
 import com.example.raid.RaidAnchor;
 import com.example.siege.SiegeComposition;
@@ -43,7 +44,7 @@ import com.example.threat.ThreatScale;
 import com.example.tool.FloatingTool;
 import com.example.whiteeyes.WhiteEyes;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -72,7 +73,7 @@ public final class EvolvingThreatsCommands {
 			Commands.CommandSelection environment) {
 
 		var root = Commands.literal("evolvingthreats")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)));
 
 		dispatcher.register(root.then(Commands.literal("spawn")
 				.then(Commands.literal("overseer")
@@ -162,10 +163,10 @@ public final class EvolvingThreatsCommands {
 		dispatcher.register(root.then(Commands.literal("give")
 				.then(Commands.literal("overseer_egg")
 						.executes(ctx -> giveEgg(ctx.getSource(), 1))
-						.then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
+						.then(Commands.argument("count", IntegerArgument.integer(1, 64))
 								.executes(ctx -> giveEgg(
 										ctx.getSource(),
-										IntegerArgumentType.getInteger(ctx, "count")
+										IntegerArgument.getInteger(ctx, "count")
 								))))
 				// A set of netherite to test the fights. Charm numbers are in kit/SurvivalKit.java.
 				.then(Commands.literal("kit")
@@ -210,10 +211,10 @@ public final class EvolvingThreatsCommands {
 				.then(Commands.literal("stop")
 						.executes(ctx -> siegeStop(ctx.getSource())))
 				.then(Commands.literal("in")
-						.then(Commands.argument("days", IntegerArgumentType.integer(0, 100))
+						.then(Commands.argument("days", IntegerArgument.integer(0, 100))
 								.executes(ctx -> siegeIn(
 										ctx.getSource(),
-										IntegerArgumentType.getInteger(ctx, "days")
+										IntegerArgument.getInteger(ctx, "days")
 								))))));
 
 		// Threat Scale (see Threat Scale.java).
@@ -240,111 +241,111 @@ public final class EvolvingThreatsCommands {
 				.then(Commands.literal("off")
 						.executes(ctx -> reviveSet(ctx.getSource(), false)))
 				.then(Commands.literal("test")
-						.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+						.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 						.executes(ctx -> ReviveTestDummy.spawn(ctx.getSource())))
 				.then(Commands.literal("time")
-						.then(Commands.argument("seconds", IntegerArgumentType.integer(
+						.then(Commands.argument("seconds", IntegerArgument.integer(
 										PlayerRevive.MIN_SECONDS, PlayerRevive.MAX_SECONDS))
 								.executes(ctx -> reviveTime(
 										ctx.getSource(),
-										IntegerArgumentType.getInteger(ctx, "seconds")
+										IntegerArgument.getInteger(ctx, "seconds")
 								))))));
 
 		dispatcher.register(root.then(Commands.literal("day")
 				.executes(ctx -> dayStatus(ctx.getSource()))
 				.then(Commands.literal("set")
-						.then(Commands.argument("day", IntegerArgumentType.integer(0, 100000))
+						.then(Commands.argument("day", IntegerArgument.integer(0, 100000))
 								.executes(ctx -> daySet(
 										ctx.getSource(),
-										IntegerArgumentType.getInteger(ctx, "day")
+										IntegerArgument.getInteger(ctx, "day")
 								))))));
 
 		dispatcher.register(Commands.literal("etoverseer")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnOverseer(ctx.getSource(), null)));
 
 		dispatcher.register(Commands.literal("etoverseer_egg")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> giveEgg(ctx.getSource(), 1)));
 
 		dispatcher.register(Commands.literal("etsapper")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnSapper(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etdynamite")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnDynamite(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etshield")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnShieldBreak(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etfast")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnFastCreeper(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etfeint")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnFeintCreeper(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etmagnet")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnMagnetCreeper(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etraid")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnRaid(ctx.getSource(), null)));
 
 		dispatcher.register(Commands.literal("etpatrol")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnPatrol(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("ettactician")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnTactician(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etarrows")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnRandomArrow(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etsniper")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnSniper(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etalchemist")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnAlchemist(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etwitch")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnNullifierWitch(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etwitherspawner")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnWitherSpawner(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etcaptain")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnCaptain(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etbasilisk")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnBasilisk(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etbastion")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnBastion(ctx.getSource(), false))
 				.then(Commands.literal("skeleton")
 						.executes(ctx -> spawnBastion(ctx.getSource(), true))));
 
 		dispatcher.register(Commands.literal("etspiky")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnSpiky(ctx.getSource(), false))
 				.then(Commands.literal("skeleton")
 						.executes(ctx -> spawnSpiky(ctx.getSource(), true))));
 
 		var etmirror = Commands.literal("etmirror")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnMirror(ctx.getSource(), "zombie"));
 		for (String kind : MIRROR_KINDS) {
 			String word = kind;
@@ -353,27 +354,27 @@ public final class EvolvingThreatsCommands {
 		dispatcher.register(etmirror);
 
 		dispatcher.register(Commands.literal("ethorseman")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnHorseman(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("ettnt")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnTntZombie(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etsorcerer")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnSorcerer(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etexcalibur")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnExcalibur(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etmjolnir")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnMjolnir(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etritual")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnRitual(ctx.getSource(), 0))
 				.then(Commands.literal("player")
 						.executes(ctx -> spawnRitual(ctx.getSource(), RitualBand.HEAD_PLAYER)))
@@ -385,42 +386,48 @@ public final class EvolvingThreatsCommands {
 						.executes(ctx -> spawnRitual(ctx.getSource(), RitualBand.HEAD_WITHER))));
 
 		dispatcher.register(Commands.literal("ettool")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnFloatingTool(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etgolem")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnDamagedGolem(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etberserk")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnHellBerserk(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etnetherband")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnNetherBand(ctx.getSource(), false)));
 
 		dispatcher.register(Commands.literal("etwitherband")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnNetherBand(ctx.getSource(), true)));
 
 		dispatcher.register(Commands.literal("etwhiteeyes")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnWhiteEyes(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etpunch")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnPunchBow(ctx.getSource(), SkeletonPunchBow.PUNCH_LEVEL_MAX))
 				.then(Commands.literal("v")
 						.executes(ctx -> spawnPunchBow(ctx.getSource(), SkeletonPunchBow.PUNCH_LEVEL_V))));
 
 		dispatcher.register(Commands.literal("etadvancements")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> revealAdvancements(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etkit")
-				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> SurvivalKit.give(ctx.getSource())));
+
+		// Photo lineup: /etpose 1 .. /etpose 5. Logic and kits live in PhotoPose.java.
+		dispatcher.register(Commands.literal("etpose")
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
+				.then(Commands.argument("slot", IntegerArgument.integer(1, 5))
+						.executes(ctx -> spawnPose(ctx.getSource(), IntegerArgument.getInteger(ctx, "slot")))));
 	}
 
 	private static int revealAdvancements(CommandSourceStack source) {
@@ -1211,6 +1218,20 @@ public final class EvolvingThreatsCommands {
 
 		ZombieOverseer.spawnOverseer(level, pos, hunter);
 		source.sendSuccess(() -> Component.literal("Spawned Rotten Overseer"), true);
+		return 1;
+	}
+
+	/** /etpose 1..5: frozen photo mob on the block under the cursor. See PhotoPose. */
+	private static int spawnPose(CommandSourceStack source, int slot) {
+		if (!(source.getEntity() instanceof ServerPlayer player)) {
+			source.sendFailure(Component.literal("Run this as a player."));
+			return 0;
+		}
+		if (!PhotoPose.spawn(player, slot)) {
+			source.sendFailure(Component.literal("Look at a block. /etpose 1 .. /etpose 5"));
+			return 0;
+		}
+		source.sendSuccess(() -> Component.literal("Pose " + slot), true);
 		return 1;
 	}
 

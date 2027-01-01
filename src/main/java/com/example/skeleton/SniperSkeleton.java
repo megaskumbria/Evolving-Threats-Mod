@@ -109,7 +109,7 @@ public final class SniperSkeleton {
 		double dz = target.getZ() - skeleton.getZ();
 		double distance = Math.sqrt(dx * dx + dz * dz);
 		double startY = skeleton.getEyeY() - 0.1;
-		double wantY = target.getY(Mth.clamp(AIM_HEIGHT, 0.0, 1.0));
+		double wantY = target.getY(Math.clamp(AIM_HEIGHT, 0.0, 1.0));
 		if (distance < 0.5) {
 			return wantY - startY;
 		}

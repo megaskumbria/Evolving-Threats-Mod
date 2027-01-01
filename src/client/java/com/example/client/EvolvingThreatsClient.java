@@ -12,7 +12,12 @@ import com.example.piglin.HellBerserk;
 import com.example.tool.FloatingTool;
 import com.example.whiteeyes.WhiteEyes;
 import net.fabricmc.api.ClientModInitializer;
-import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 
 public class EvolvingThreatsClient implements ClientModInitializer {
 	@Override
@@ -22,9 +27,14 @@ public class EvolvingThreatsClient implements ClientModInitializer {
 		ThreatHud.register();
 		ReviveClient.register();
 		// A picture of a floating instrument. Without this line, the mob is invisible.
-		EntityRenderers.register(FloatingTool.TYPE, FloatingToolRenderer::new);
-		EntityRenderers.register(DamagedGolem.TYPE, DamagedGolemRenderer::new);
-		EntityRenderers.register(WhiteEyes.TYPE, WhiteEyesRenderer::new);
-		EntityRenderers.register(HellBerserk.TYPE, HellBerserkRenderer::new);
+		renderer(FloatingTool.TYPE, FloatingToolRenderer::new);
+		renderer(DamagedGolem.TYPE, DamagedGolemRenderer::new);
+		renderer(WhiteEyes.TYPE, WhiteEyesRenderer::new);
+		renderer(HellBerserk.TYPE, HellBerserkRenderer::new);
+	}
+
+	/** Connects a mob type to the class that draws it. In 26.4 this is a client registry entry. */
+	private static <T extends Entity> void renderer(EntityType<? extends T> type, EntityRendererProvider<T> provider) {
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
 	}
 }

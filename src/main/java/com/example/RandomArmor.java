@@ -287,7 +287,7 @@ public final class RandomArmor {
 	private static int randomLeatherColor(RandomSource random) {
 		if (LEATHER_USE_ONLY_DYE_COLORS) {
 			DyeColor[] dyes = DyeColor.values();
-			return dyes[random.nextInt(dyes.length)].getTextureDiffuseColor() & 0xFFFFFF;
+			return net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(dyes[random.nextInt(dyes.length)]) & 0xFFFFFF;
 		}
 		return random.nextInt(0x1000000);
 	}

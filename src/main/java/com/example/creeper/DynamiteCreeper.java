@@ -216,7 +216,7 @@ public final class DynamiteCreeper {
 		double horizontal = Math.sqrt(dx * dx + dz * dz);
 		int travelTicks = (int) Math.ceil(horizontal / THROW_BLOCKS_PER_TICK);
 		int latestLanding = Math.max(6, fuse - LAND_BEFORE_EXPLODE_TICKS);
-		travelTicks = Mth.clamp(travelTicks, 6, latestLanding);
+		travelTicks = Math.clamp(travelTicks, 6, latestLanding);
 
 		double dragSum = horizontalDragSum(travelTicks);
 		double vx = dragSum < 1.0E-4 ? 0.0 : dx / dragSum;

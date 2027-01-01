@@ -1,5 +1,7 @@
 package com.example.entity.ai;
 
+import com.example.BlockSounds;
+
 import com.example.illager.VindicatorWoodBreak;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -161,7 +163,7 @@ public class VindicatorChopGoal extends Goal {
 		if (ticksSinceSwing >= 6) {
 			ticksSinceSwing = 0;
 			vindicator.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
-			level.playSound(null, breakPos, state.getSoundType().getHitSound(), SoundSource.HOSTILE, 0.6f, 0.8f);
+			BlockSounds.hit(level, state).ifPresent(sound -> level.playSound(null, breakPos, sound, SoundSource.HOSTILE, 0.6f, 0.8f));
 		}
 		if (progress >= 1.0f) {
 			level.destroyBlock(breakPos, VindicatorWoodBreak.DROP_ITEMS, vindicator);

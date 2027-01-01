@@ -15,10 +15,9 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -62,20 +61,27 @@ public abstract class AbstractSkeletonFastBowMixin {
 	}
 
 	/**
-	 The premium up for a normal skeleton: in the source it is 0.2, but the game stores it
-	 A long number because it multiplies by distance.
-	 This number cannot be changed - otherwise the mod will not start. Fast bow sight
-	 * counts in {@link FastBowSkeleton#arrowArc()} from arrow speed.
+	 Upward lift of the arrow. In Minecraft 26.4.1 this is no longer the number 0.2:
+	 the game asks the arrow for getTrajectoryCorrectionFactor(), which is still 0.2
+	 for a normal arrow (gravity 0.05 times 4). A faster basilisk or fast-bow arrow
+	 must lift less, otherwise it flies over the player. The 1/3 in this method is
+	 only the aim height on the target and must stay unchanged.
 	 */
-	@ModifyConstant(method = "performRangedAttack", constant = @Constant(doubleValue = 0.20000000298023224))
-	private double evolvingthreats$arrowArc(double arc) {
+	@Redirect(
+			method = "performRangedAttack",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/world/entity/projectile/arrow/AbstractArrow;getTrajectoryCorrectionFactor()D"
+			)
+	)
+	private double evolvingthreats$arrowArc(AbstractArrow arrow) {
 		if (isBasilisk()) {
 			return BasiliskSkeleton.arrowArc();
 		}
 		if (isFastBow()) {
 			return FastBowSkeleton.arrowArc();
 		}
-		return arc;
+		return arrow.getTrajectoryCorrectionFactor();
 	}
 
 	/**

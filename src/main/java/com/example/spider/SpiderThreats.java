@@ -1,5 +1,7 @@
 package com.example.spider;
 
+import com.example.BlockSounds;
+
 import com.example.advancement.ModAdvancements;
 import com.example.entity.SpiderRoleEntity;
 import net.minecraft.core.BlockPos;
@@ -252,8 +254,8 @@ public final class SpiderThreats {
 		}
 		BlockState web = Blocks.COBWEB.defaultBlockState();
 		level.setBlockAndUpdate(pos, web);
-		level.playSound(null, pos, web.getSoundType().getPlaceSound(),
-				net.minecraft.sounds.SoundSource.HOSTILE, 0.8f, 1.0f);
+		BlockSounds.place(level, web).ifPresent(sound -> level.playSound(null, pos, sound,
+				net.minecraft.sounds.SoundSource.HOSTILE, 0.8f, 1.0f));
 		// Cobweb stays until broken (sword, shears, or mining).
 		if (target instanceof ServerPlayer player) {
 			ModAdvancements.onCobweb(player);

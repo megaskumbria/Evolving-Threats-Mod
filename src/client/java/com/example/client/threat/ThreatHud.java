@@ -13,7 +13,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 
@@ -114,7 +114,7 @@ public final class ThreatHud {
 		}
 	}
 
-	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+	private static void draw(GuiGraphicsExtractor graphics) {
 		Minecraft minecraft = Minecraft.getInstance();
 		Level level = minecraft.level;
 		if (level == null || minecraft.player == null) {
@@ -141,7 +141,7 @@ public final class ThreatHud {
 		int filled = Math.round(WINDOW_WIDTH * ThreatScale.progress(level));
 		if (filled > 0) {
 			// Partial picture: we take only the left part of the strip so that the color goes from green to red on the scale.
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FILL,
+			graphics.blitSprite(GuiPipeline.TEXTURED, FILL,
 					WINDOW_WIDTH, WINDOW_HEIGHT, 0, 0,
 					x + WINDOW_X, barY + WINDOW_Y, filled, WINDOW_HEIGHT);
 		}
@@ -168,6 +168,6 @@ public final class ThreatHud {
 	}
 
 	private static void sprite(GuiGraphicsExtractor graphics, Identifier id, int x, int y, int width, int height) {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, id, x, y, width, height);
+		graphics.blitSprite(GuiPipeline.TEXTURED, id, x, y, width, height);
 	}
 }

@@ -1,5 +1,7 @@
 package com.example.entity.ai;
 
+import com.example.BlockSounds;
+
 import com.example.advancement.ModAdvancements;
 import com.example.digging.BlockBreaking;
 import com.example.piglin.HellBerserk;
@@ -124,7 +126,7 @@ public class HellBerserkDigGoal extends Goal {
 		if (this.ticksSinceSwing >= 6) {
 			this.ticksSinceSwing = 0;
 			this.berserk.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
-			level.playSound(null, this.breakPos, state.getSoundType().getHitSound(), SoundSource.HOSTILE, 0.6f, 0.8f);
+			BlockSounds.hit(level, state).ifPresent(sound -> level.playSound(null, this.breakPos, sound, SoundSource.HOSTILE, 0.6f, 0.8f));
 		}
 		if (this.progress >= 1.0f) {
 			if (level.destroyBlock(this.breakPos, false, this.berserk)

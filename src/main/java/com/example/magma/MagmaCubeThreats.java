@@ -1,5 +1,7 @@
 package com.example.magma;
 
+import com.example.BlockSounds;
+
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -263,7 +265,7 @@ public final class MagmaCubeThreats {
 			return;
 		}
 		level.setBlockAndUpdate(pos, Blocks.MAGMA_BLOCK.defaultBlockState());
-		level.playSound(null, pos, Blocks.MAGMA_BLOCK.defaultBlockState().getSoundType().getPlaceSound(), SoundSource.HOSTILE, 0.6f, 0.8f);
+		BlockSounds.place(level, Blocks.MAGMA_BLOCK.defaultBlockState()).ifPresent(sound -> level.playSound(null, pos, sound, SoundSource.HOSTILE, 0.6f, 0.8f));
 	}
 
 	/**

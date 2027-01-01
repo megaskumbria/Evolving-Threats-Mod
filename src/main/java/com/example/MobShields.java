@@ -51,10 +51,11 @@ public final class MobShields {
 	public static final float BLOCK_CHANCE = 0.10f;
 
 	/**
-	 * How many layers of pattern on the shield. 6 - like a full flag: along with the color of the base
-	 These are millions of different drawings. Less – the drawing is simpler and reads better. 0 = color only, without pattern.
+	 * How many pattern layers on the shield. 1 = one drawing on the base color, so the picture stays readable.
+	 * The pattern color is always different from the base, otherwise the drawing disappears.
+	 * More layers pile on top of each other and the shield looks messy. 0 = color only, no pattern.
 	 */
-	public static final int PATTERN_LAYERS = 6;
+	public static final int PATTERN_LAYERS = 1;
 
 	/**
 	 The chance that the shield will fall out when the mob dies. 0.085 ≈ 8.5% like the reservation in {@link RandomArmor#ARMOR DROP CHANCE}.
@@ -162,11 +163,23 @@ public final class MobShields {
 		BannerPatternLayers.Builder builder = new BannerPatternLayers.Builder();
 		for (int i = 0; i < PATTERN_LAYERS; i++) {
 			Holder<BannerPattern> pattern = patterns.get(random.nextInt(patterns.size()));
-			DyeColor color = colors[random.nextInt(colors.length)];
+			DyeColor color = patternColor(random, colors, shield.get(DataComponents.BASE_COLOR));
 			builder.add(pattern, color);
 		}
 		shield.set(DataComponents.BANNER_PATTERNS, builder.build());
 		return shield;
+	}
+
+	/*Pattern color, never the same as the shield base: the same color would hide the drawing. */
+	private static DyeColor patternColor(RandomSource random, DyeColor[] colors, DyeColor base) {
+		if (colors.length <= 1 || base == null) {
+			return colors[random.nextInt(colors.length)];
+		}
+		DyeColor color = colors[random.nextInt(colors.length - 1)];
+		if (color.getId() >= base.getId()) {
+			color = DyeColor.byId(color.getId() + 1);
+		}
+		return color;
 	}
 
 	/*All flag patterns from the game, except the "base": its color is set separately and the second layer only interferes. */

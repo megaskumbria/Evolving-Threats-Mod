@@ -11,8 +11,8 @@ HOW IT WORKS
 ------------
 1. On spawn chance SPAWN_CHANCE (25%) to get shield in off hand.
 2. If off hand is taken (skeleton sword beside bow) — no shield, weapon is not removed.
-3. Random base color and 6 flag pattern layers on shield. Many patterns, 16 colors each,
-   six layers — millions of shields. Pattern visible in hand and kept if shield drops.
+3. Random base color and one flag pattern in a different color. The drawing stays readable.
+   Pattern visible in hand and kept if shield drops. Shields already in the world keep the old look.
 4. Melee or projectile hit on such mob has BLOCK_CHANCE (10%) to be fully negated.
    Shield block sound plays. Fall, lava, and void are not blocked.
 5. Drowned, piglins, overseer, and raid mobs do not get shield this way.
@@ -26,6 +26,6 @@ SETTINGS (MobShields.java)
   ENABLED ............. true
   SPAWN_CHANCE ........ 0.25 — shield chance (25%)
   BLOCK_CHANCE ........ 0.10 — negate hit chance (10%)
-  PATTERN_LAYERS ...... 6 — pattern layers. 0 = color only
+  PATTERN_LAYERS ...... 1 — one pattern on the base color. 0 = color only
   DROP_CHANCE ......... 0.085 — drop chance
 

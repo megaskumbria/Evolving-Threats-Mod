@@ -299,7 +299,7 @@ public final class MagnetCreeper {
 		// Sprint still applies afterwards, so a weak step can be outrun up to the leash.
 		Vec3 motion = body.getDeltaMovement();
 		double along = motion.dot(dir);
-		double vertical = Mth.clamp(VERTICAL_PULL, 0.0, 1.0);
+		double vertical = Math.clamp(VERTICAL_PULL, 0.0, 1.0);
 		if (along < step && (cancelOutward || step > 0.0)) {
 			Vec3 boost = dir.scale(step - along);
 			Vec3 add = new Vec3(boost.x, boost.y * vertical, boost.z);

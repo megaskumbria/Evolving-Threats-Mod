@@ -419,7 +419,7 @@ public class FloatingTool extends Monster {
 	}
 
 	@Override
-	protected void checkFallDamage(double ya, boolean onGround, BlockState onState, BlockPos pos) {
+	protected void checkFallDamage(boolean onGround, BlockState onState, BlockPos pos) {
 		// Flying, no fall damage needed.
 	}
 

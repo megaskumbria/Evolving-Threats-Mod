@@ -1,3 +1,7 @@
+1.3.7 for Minecraft 26.4.1
+
+- Update to Minecraft 26.4.1
+
 1.3.6 for Minecraft 26.3
 
 - Skeletons can now spawn with bows enchanted with Punch I through Punch VIII, starting from Day 0. The spawn chance increases with difficulty progression.

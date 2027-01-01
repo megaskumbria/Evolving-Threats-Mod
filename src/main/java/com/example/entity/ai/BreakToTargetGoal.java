@@ -1,5 +1,7 @@
 package com.example.entity.ai;
 
+import com.example.BlockSounds;
+
 import com.example.advancement.ModAdvancements;
 import com.example.digging.BlockBreaking;
 import com.example.grudge.PlayerGrudge;
@@ -167,7 +169,7 @@ public class BreakToTargetGoal extends Goal {
 		if (ticksSinceSwing >= 6) {
 			ticksSinceSwing = 0;
 			zombie.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
-			level.playSound(null, breakPos, state.getSoundType().getHitSound(), SoundSource.HOSTILE, 0.6f, 0.8f);
+			BlockSounds.hit(level, state).ifPresent(sound -> level.playSound(null, breakPos, sound, SoundSource.HOSTILE, 0.6f, 0.8f));
 		}
 
 		if (progress >= 1.0f) {

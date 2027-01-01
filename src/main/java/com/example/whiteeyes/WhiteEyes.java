@@ -1,5 +1,7 @@
 package com.example.whiteeyes;
 
+import com.example.BlockSounds;
+
 import com.example.revive.PlayerRevive;
 import com.example.EvolvingThreats;
 import com.example.MobNames;
@@ -642,7 +644,7 @@ public class WhiteEyes extends Zombie {
 
 	@Override
 	protected void playStepSound(BlockPos pos, BlockState state) {
-		this.playSound(state.getSoundType().getStepSound(), 0.15f, 1.0f);
+		BlockSounds.step(this.level(), state).ifPresent(sound -> this.playSound(sound, 0.15f, 1.0f));
 	}
 
 	@Override
@@ -953,7 +955,7 @@ public class WhiteEyes extends Zombie {
 		int crack = Math.min(9, (int) (this.digProgress * 10.0f));
 		level.destroyBlockProgress(this.getId(), this.digPos, crack);
 		if (this.tickCount % 4 == 0) {
-			this.playSound(state.getSoundType().getHitSound(), 0.4f, 0.8f);
+			BlockSounds.hit(level, state).ifPresent(sound -> this.playSound(sound, 0.4f, 0.8f));
 		}
 		if (this.digProgress >= 1.0f) {
 			level.destroyBlockProgress(this.getId(), this.digPos, -1);

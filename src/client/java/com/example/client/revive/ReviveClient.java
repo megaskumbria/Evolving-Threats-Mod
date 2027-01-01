@@ -227,13 +227,13 @@ public final class ReviveClient {
 		LYING_STATES.remove(state);
 	}
 
-	private static void drawDim(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+	private static void drawDim(GuiGraphicsExtractor graphics) {
 		if (downed) {
 			graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), COLOR_DOWNED_DIM);
 		}
 	}
 
-	private static void drawDownedHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+	private static void drawDownedHud(GuiGraphicsExtractor graphics) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (!downed || minecraft.player == null) {
 			return;
@@ -271,7 +271,7 @@ public final class ReviveClient {
 		graphics.pose().popMatrix();
 	}
 
-	private static void drawHelperHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+	private static void drawHelperHud(GuiGraphicsExtractor graphics) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (downed || minecraft.player == null || minecraft.level == null) {
 			return;

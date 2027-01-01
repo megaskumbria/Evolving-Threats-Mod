@@ -7,6 +7,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
+
+import java.util.Optional;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -25,8 +27,10 @@ public class LivingEntityShieldBreakMixin {
 			ServerLevel level,
 			DamageSource source,
 			float damage,
-			CallbackInfoReturnable<Float> cir) {
-		if (cir.getReturnValue() <= 0.0F) {
+			CallbackInfoReturnable<Optional<Float>> cir) {
+		// Minecraft 26.4 returns Optional: empty means the shield did not block this hit.
+		Optional<Float> blocked = cir.getReturnValue();
+		if (blocked.isEmpty() || blocked.get() <= 0.0F) {
 			return;
 		}
 		if (!(source.getDirectEntity() instanceof Creeper creeper) || !ShieldBreakCreeper.isShieldBreak(creeper)) {

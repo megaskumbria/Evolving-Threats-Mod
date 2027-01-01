@@ -145,7 +145,7 @@ public final class PillagerFirework {
 	private static ItemStack rocket() {
 		int stars = Math.clamp(STAR_COUNT, 1, MAX_STARS);
 		List<FireworkExplosion> explosions = new ArrayList<>(stars);
-		IntList color = IntList.of(DyeColor.RED.getFireworkColor());
+		IntList color = IntList.of(net.minecraft.world.item.component.FireworkExplosion.defaultFireworkTint(DyeColor.RED));
 		FireworkExplosion star = new FireworkExplosion(FireworkExplosion.Shape.SMALL_BALL, color, IntList.of(), false, false);
 		for (int i = 0; i < stars; i++) {
 			explosions.add(star);

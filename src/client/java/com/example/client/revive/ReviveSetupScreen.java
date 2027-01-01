@@ -10,7 +10,7 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -75,11 +75,11 @@ public class ReviveSetupScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		int y = this.height / 2 - 40;
 		// Mod logo at the top of the screen, so the player knows where this setting comes from.
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LOGO, this.width / 2 - LOGO_WIDTH / 2, 2, LOGO_WIDTH, LOGO_HEIGHT);
+		graphics.blitSprite(GuiPipeline.TEXTURED, LOGO, this.width / 2 - LOGO_WIDTH / 2, 2, LOGO_WIDTH, LOGO_HEIGHT);
 		// Short explanation of what "revive" means, right under the toggle button.
 		graphics.centeredText(this.font,
 				Component.translatable("revive.evolving-threats.setup.explain1"),

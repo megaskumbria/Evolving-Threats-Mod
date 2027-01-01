@@ -452,7 +452,7 @@ public final class ZombieSorcerer {
 
 	private static ItemStack blackLeather(Item item) {
 		ItemStack stack = new ItemStack(item);
-		stack.set(DataComponents.DYED_COLOR, new DyedItemColor(DyeColor.BLACK.getFireworkColor()));
+		stack.set(DataComponents.DYED_COLOR, new DyedItemColor(net.minecraft.world.item.component.FireworkExplosion.defaultFireworkTint(DyeColor.BLACK)));
 		return stack;
 	}
 
