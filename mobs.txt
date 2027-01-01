@@ -43,6 +43,7 @@ Double XP for killing any hostile mob. A bare mob usually gives 10 instead of 5.
 - Positive potion buffs on spawn. — GROWING
 - Can spawn on horses. — FIXED
 - Harmful effect arrows. — GROWING
+- Skeleton arrows break glass and glass panes. — FIXED
 - Random-arrow skeleton: cycles ten effects (fire, blind, poison, hunger, slowness, weakness, wither, nausea, levitation, instant damage), no repeat; no arrow in hand; armor/enchants/fast bow like normal. 1% — FIXED
 - Sniper: shoots from 128 blocks, bow in main hand, melee in offhand; 6 hearts arrow damage before armor; fast bow speeds draw only. 1 in 500 — FIXED
 - Dual wield melee + bow by range. — GROWING
@@ -126,7 +127,7 @@ Double XP for killing any hostile mob. A bare mob usually gives 10 instead of 5.
 - Golden axe disables shield 5 s; wooden does not — FIXED
 - 60 HP instead of 50 — FIXED
 - Hell Berserk in the Nether — FIXED
-- Nether band at the base: piglins, hell berserks, hoglins — FIXED
+- Nether band at the base: piglins, hell berserks, hoglins, or wither skeletons — FIXED
 
 18. Magma cube
 - Sets player on fire — FIXED
@@ -137,6 +138,7 @@ Double XP for killing any hostile mob. A bare mob usually gives 10 instead of 5.
 19. Enderman
 - Swap places with player in fight — FIXED
 - Takes and places blocks more often — FIXED
+- Stare through glass angers him — FIXED
 
 Other changes:
 - At night the world can hold more hostile mobs at once. They appear in normal dark spots across the spawn area, not in a clump beside one mob. About twice as many by day 100 on a full moon. — FROM DAY 40, GROWING
@@ -149,8 +151,9 @@ Other changes:
 - Ritual bands with unique abilities — FIXED
 - Sieges on bases; cannot sleep that night — FROM DAY 25
 - White Eyes on night 100, then every 100 nights, until killed — FROM DAY 100
-- Bed does not skip a night for free. The weakest path within 60 blocks sets the chance: each fence, door, wall, and lit block on that path. The chance never falls below 10% and does not grow with the day — FIXED
+- Bed does not skip a night for free — FIXED
 - Undead siege mix (zombies, skeletons, creepers, spiders, witches, phantoms); no drowned/slimes — FROM DAY 25
 - Wither skeletons in siege only if someone visited Nether once per world — FIXED
 - Illager siege 25% from day 40 — FIXED
 - One faction per siege, never mixed
+- Revive downed players — not on the threat scale

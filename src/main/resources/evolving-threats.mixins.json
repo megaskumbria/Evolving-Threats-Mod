@@ -79,6 +79,7 @@
 		"PiglinBandMixin",
 		"PiglinBandTargetMixin",
 		"PiglinBruteBandTargetMixin",
+		"NetherBandWitherGoalMixin",
 		"PhantomWeaknessMixin",
 		"PhantomWeaknessMobMixin",
 		"PhantomBlindnessMixin",
@@ -89,6 +90,9 @@
 		"EndermanSwapMixin",
 		"EndermanTakeBlockMixin",
 		"EndermanPlaceBlockMixin",
+		"EndermanGlassStareMixin",
+		"EndermanGlassStareGoalMixin",
+		"EndermanStaredByInvoker",
 		"ShulkerThreatMixin",
 		"ShulkerTeleportAccessor",
 		"ShulkerAttackGoalMixin",
@@ -137,6 +141,7 @@
 		"TacticianArrowMixin",
 		"HarmfulArrowHitMixin",
 		"SkeletonDisarmMixin",
+		"SkeletonGlassArrowMixin",
 		"ZombieGrudgeDataMixin",
 		"MobGrudgeAiMixin",
 		"ZombieGrudgeGoalsMixin",
@@ -177,7 +182,12 @@
 		"ZombieOverseerDataMixin",
 		"ZombieOverseerGoalsMixin",
 		"ZombieOverseerSaveMixin",
-		"ZombieOverseerTickMixin"
+		"ZombieOverseerTickMixin",
+		"ServerPlayerReviveMixin",
+		"ReviveBusyPacketMixin",
+		"PlayerRevivePoseMixin",
+		"MobReviveTargetMixin",
+		"PlayerReviveActionMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

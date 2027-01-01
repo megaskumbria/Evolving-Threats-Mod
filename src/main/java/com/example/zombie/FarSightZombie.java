@@ -1,5 +1,6 @@
 package com.example.zombie;
 
+import com.example.advancement.ModAdvancements;
 import com.example.grudge.PlayerGrudge;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -102,6 +103,8 @@ public final class FarSightZombie {
 		NOTICED.put(zombie.getUUID(), player.getUUID());
 		zombie.setTarget(player);
 		PlayerGrudge.rememberPlayer(zombie, player);
+		// The lucky look just landed. A notice inside normal sight does not count.
+		ModAdvancements.onFarSight(player);
 	}
 
 	/**

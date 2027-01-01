@@ -25,12 +25,13 @@ WHAT HAPPENS
 3. They do not appear on the player. The spot is 32–48 blocks from the bed, and also 32–96 blocks
    from the player, on the far side of that ring. No bed, or a broken bed: the point is where
    the player is standing, and they still appear 32–48 blocks out.
-   A bed in a chunk that is not loaded yet makes them wait. They appear once that chunk is loaded
-   and a spot on the ring is close enough to the player to exist.
+   A bed in a chunk that is not loaded yet: they come out around the player, same as with no bed.
    World spawn is not a home.
 4. Scheduled bands (the 14–18, 4–6, and 1–2 day waits) appear in daylight.
-   The fourth-trip band appears as soon as that player is home, even at night.
-   Neither appears on Peaceful, or while a siege warning or a siege night is open.
+   The fourth-trip band appears as soon as that player is home, even at night, and even during a siege.
+   If their bed is more than 96 blocks from that player, the band comes out around the player instead.
+   Scheduled bands (the waits) do not appear while a siege warning or a siege night is open.
+   Nothing appears on Peaceful.
    If a band is already within 96 blocks, the new one waits.
 5. 3 or 4 adult piglins in full gold. The armor does not drop. They keep the crossbow the game gave them.
    Gold is weaker than iron, so they die sooner. The gold does not stop zombification.
@@ -41,7 +42,12 @@ WHAT HAPPENS
 7. 1 or 2 adult hoglins. They do not become zoglins. They walk to the same point and attack the player.
    Piglins do not hunt them or ride them. Berserks do not take them as a target.
    A hit inside the band does no damage. Warped fungus still makes a hoglin retreat.
-8. Until they reach the point they do not despawn for distance. Once a player has stood within 48 blocks,
+8. Which band: when the wait ends, a coin. 50% piglin band (items 5–7), 50% wither band.
+   Rolled once and kept until the band appears, so a restart does not reroll it.
+   Wither band: 5 wither skeletons, 30 hearts each, no armor. Stone sword, or netherite and enchants
+   the same chance as any wither skeleton, anywhere (see wither-sword.txt). Spawner head the same as anywhere.
+   They walk to the same point and fight the player. They do not attack each other.
+9. Until they reach the point they do not despawn for distance. Once a player has stood within 48 blocks,
    normal despawn applies, so a finished band can leave.
 
 
@@ -53,6 +59,8 @@ SECOND_DAYS_MIN / SECOND_DAYS_MAX — 4 / 6, the second trip, if sooner.
 THIRD_DAYS_MIN / THIRD_DAYS_MAX — 1 / 2, the third trip, if sooner.
 PIGLIN_MIN / PIGLIN_MAX — 3 / 4.
 BERSERK_MIN / BERSERK_MAX — 1 / 2.
+WITHER_BAND_CHANCE — 0.5, the coin for which band comes. 0 = piglins only, 1 = skeletons only.
+WITHER_SKELETON_COUNT — 5. WITHER_SKELETON_HEALTH — 60 = 30 hearts (vanilla 20).
 HOGLIN_MIN / HOGLIN_MAX — 1 / 2.
 SPAWN_DISTANCE_MIN / SPAWN_DISTANCE_MAX — 32 / 48, the ring around the bed.
 SPAWN_DISTANCE_FROM_PLAYER_MAX — 96. Farther than this, the game would delete them. They wait instead.

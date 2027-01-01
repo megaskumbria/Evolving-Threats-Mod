@@ -122,6 +122,8 @@ Far-sight zombie: every 30 seconds an ordinary zombie rolls 5% to notice the pla
 See mobs/zombies/far-sight.txt.
 Glass sight: every 30 seconds a zombie, skeleton, creeper, or spider rolls 5% to notice the player through glass. From day 0, moon ignored.
 See mobs/common/glass-sight.txt.
+Enderman stare: looking an enderman in the eyes through glass angers him. From day 0, moon ignored.
+See mobs/endermen/glass-stare.txt.
 Sleep: the chance a bed fails to skip the night is fixed from the first night. It follows the weakest path to the bed, not the day. See mobs/common/sleep.txt.
 Cave spider poison can kill from day 0, no chance roll. Witch and slime poison stops at half a heart.
 See mobs/spiders/cave-poison.txt.
@@ -160,6 +162,12 @@ Commands (cheats / OP):
   /etraid                           — raid anchor now
 To test moon phases, use /time add (phase follows world day).
 Compare before/after: day set 0 and day set 100, then spawn a dozen zombies and skeletons.
+
+REVIVE
+------
+Not on this scale. The world creator turns it on or off. Days and the moon do not change it.
+See mobs/common/revive.txt.
+
 
 WHITE EYES
 ----------

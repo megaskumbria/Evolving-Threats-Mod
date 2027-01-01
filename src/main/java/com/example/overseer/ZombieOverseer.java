@@ -1,5 +1,6 @@
 package com.example.overseer;
 
+import com.example.revive.PlayerRevive;
 import com.example.MobNames;
 import com.example.threat.ThreatScale;
 import com.example.threat.ThreatTable;
@@ -230,7 +231,7 @@ public final class ZombieOverseer {
 		double maxDistSqr = maxDistance * maxDistance;
 		AABB box = zombie.getBoundingBox().inflate(maxDistance);
 		List<ServerPlayer> players = serverLevel.getEntitiesOfClass(ServerPlayer.class, box,
-				p -> p.isAlive() && !p.isCreative() && !p.isSpectator());
+				p -> p.isAlive() && !p.isCreative() && !p.isSpectator() && !PlayerRevive.isDowned(p));
 
 		return players.stream()
 				.filter(p -> zombie.distanceToSqr(p) <= maxDistSqr)

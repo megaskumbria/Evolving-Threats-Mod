@@ -9,10 +9,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Level;
 
 /**
- * Wither skeletons in the Nether sometimes get a netherite sword.
+ * Wither skeletons sometimes get a netherite sword, in the Nether and in the overworld.
  * Others keep stone swords. Both can get mod enchantments that grow with the threat scale.
  * Netherite sword never drops. XP for any wither skeleton is fixed; the global multiplier does not double it again.
  */
@@ -20,14 +19,14 @@ public final class WitherSkeletonSword {
 
 	// ===================== SETTINGS (change these numbers) =====================
 
-	/** false — Nether spawns only stone swords again, no mod enchants. Lower XP below still applies. */
+	/** false — no netherite swords and no mod enchants on wither skeletons. Lower XP below still applies. */
 	public static final boolean ENABLED = true;
 
 	/**
 	 * Chance (0.0–1.0) for netherite sword on day 100. 0.15 = 15%.
 	 * GROWING: at start this is 10% of the value (ThreatTable.DANGEROUS_START_RATIO), ~1.5%.
 	 * Moon slightly shifts the chance. 0 = no netherite; stone sword and enchants remain.
-	 * Nether only. Overworld siege and spawner-head carriers skip this roll.
+	 * Nether and overworld alike (siege, skeleton band). Spawner-head carriers skip this roll.
 	 */
 	public static final float NETHERITE_CHANCE = 0.15f;
 
@@ -53,9 +52,9 @@ public final class WitherSkeletonSword {
 	private WitherSkeletonSword() {
 	}
 
-	/** End of spawn. Sword and enchants — Nether only, not spawner-head carriers. */
+	/** End of spawn. Sword and enchants — any dimension, not spawner-head carriers. */
 	public static void tryApply(WitherSkeleton skeleton) {
-		if (!ENABLED || skeleton.level().dimension() != Level.NETHER) {
+		if (!ENABLED) {
 			return;
 		}
 		if (skeleton instanceof SpawnerHeadCarrierEntity carrier && carrier.evolvingthreats$isSpawnerHeadCarrier()) {

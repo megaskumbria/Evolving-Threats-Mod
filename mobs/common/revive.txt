@@ -1,0 +1,76 @@
+Revive downed players
+=====================
+
+Type: a world rule for players. Not a mob.
+Code: revive/PlayerRevive.java (numbers, downed state, clicks, timer),
+     revive/ReviveEvents.java (death, damage, mouse clicks),
+     revive/ReviveWorldSetup.java (the question on Create World),
+     mixin/ServerPlayerReviveMixin.java (a lethal hit does not become vanilla death yet),
+     mixin/PlayerReviveActionMixin.java (the downed player cannot fight or drop items),
+     mixin/PlayerRevivePoseMixin.java (the downed player stays lying),
+     mixin/ReviveBusyPacketMixin.java (no drop / slot / inventory while downed or raising),
+     client/revive/ (the bottom progress bars and hints, locked keys, the Create World question).
+     Commands for old worlds and servers:
+       /evolvingthreats revive
+       /evolvingthreats revive on
+       /evolvingthreats revive off
+       /evolvingthreats revive time <seconds>
+Threat scale: not used. The world creator chooses on or off. Days and the moon do not change it.
+
+When Create World is pressed, the mod asks whether to turn this on, and how many seconds to give.
+Old worlds and dedicated servers start with it off.
+
+
+WHAT HAPPENS
+------------
+A lethal hit does not open the vanilla death screen yet. The player lies where they fell,
+glows through blocks like a spectral arrow, and sees a timer. They cannot move, turn the camera or act (Esc and chat still work).
+Items stay on them.
+
+Another player walks up. Above the hotbar they see how to raise: right-click the body,
+then left-click, then right again, and so on. The same button twice does not count.
+While doing it the helper cannot move, attack, use items, open the inventory or change
+the hotbar slot. Esc still opens the menu. A bar shows progress and the next button.
+Left clicks do not hurt the body.
+The timer freezes on the second where the raise started.
+If the helper stops clicking, gets too far, or takes damage, the raise resets,
+they can move again, and the timer continues from that same second.
+A spear cannot raise: its left click never reaches the body.
+
+If the clicks finish, the player stands with half health.
+If the timer runs out, vanilla death happens: items drop if keepInventory is off,
+and the normal death screen appears. In hardcore that death is final.
+A totem still saves the player before they fall.
+
+The body cannot be finished off. Void and /kill skip the downed state.
+Lava does not: the body stays in the lava and can still be raised.
+Hostile mobs drop their aggro at once, ignore the body and can still hit the helper.
+Zombie grudges are forgotten. Siege, raid, overseer and White Eyes do not hunt the body.
+
+
+SETTINGS (PlayerRevive.java)
+----------------------------
+  DEFAULT_SECONDS ........ 35 — starting time on the Create World question
+  MIN_SECONDS / MAX_SECONDS  5 and 300 — limits for that box and the command
+  CLICKS_NEEDED .......... 16 — correct clicks to raise
+  FIRST_BUTTON_IS_LEFT ... false — the sequence starts with the right button
+  WRONG_BUTTON_RESETS_PROGRESS  false — same button twice is ignored
+  MAX_CLICK_GAP_TICKS .... 12 — 0.6 seconds; a longer pause resets progress
+  REVIVE_RANGE ........... 3.0 — how close the helper must stay
+  ANCHOR_TOLERANCE ....... 0.1 — drift allowed before the downed player or helper is pulled back
+  REVIVE_HEALTH_FRACTION . 0.5 — half health after standing up
+
+
+TEST
+----
+1. Create a world, turn revive on, leave 35 seconds.
+2. In a world with two players, kill one. The body glows. The dead player sees the timer.
+3. The other player clicks right, left, right, left. The timer stops. After 16 clicks the player stands with half health.
+   Spamming one button must not move the bar. While raising, try WASD, jump, E, Q, number keys, mouse wheel.
+4. Start raising, then hit the helper. Progress resets and the timer runs again.
+5. Let the timer run out. Vanilla death screen. Items drop unless keepInventory is on.
+6. Fall into the void. Vanilla death at once, no body to raise.
+7. Die in lava. The body stays there and can still be raised.
+8. Alone: /evolvingthreats revive test spawns a stand that is raised the same way.
+9. Left-click an ordinary mob: it takes damage as usual.
+10. An old world: revive stays off until /evolvingthreats revive on.

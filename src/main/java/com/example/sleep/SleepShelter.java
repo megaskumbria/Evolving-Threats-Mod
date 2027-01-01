@@ -27,10 +27,10 @@ import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LadderBlock;
-import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -49,12 +49,12 @@ import java.util.UUID;
 
 /**
  * Sleeping does not skip the night for free.
- * When someone lies down, the easiest way in for a zombie or skeleton is priced
- * ({@link SleepShelterMath}). That price is the chance they wake you.
+ * When someone lies down, the defense of the bed is scored: the house, the fences and walls
+ * around it, and the light ({@link SleepShelterMath}). That score is the chance they wake you.
  * A failed night keeps going from the moment you closed your eyes, and that same night
  * cannot be rolled again.
  *
- * <p>Numbers for walls, doors, and light on the path live in {@link SleepShelterMath}.
+ * <p>Numbers for walls, doors, moats, and light live in {@link SleepShelterMath}.
  */
 public final class SleepShelter {
 
@@ -182,14 +182,12 @@ public final class SleepShelter {
 			PENDING.put(player.getUUID(), new Pending(player.getUUID(), insomnia, pos, null, true, LIE_TICKS));
 			return;
 		}
-		WorldView world = new WorldView(level);
-		SleepShelterMath.Route route = SleepShelterMath.search(world, pos.getX(), pos.getY(), pos.getZ());
-		double chance = SleepShelterMath.wakeChance(route.points());
-		if (level.getRandom().nextDouble() >= chance) {
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(new WorldView(level), pos.getX(), pos.getY(), pos.getZ());
+		if (level.getRandom().nextDouble() >= defense.wakeChance()) {
 			return;
 		}
 		SleepShelterData.get(level).lock(player.getUUID(), day);
-		PENDING.put(player.getUUID(), new Pending(player.getUUID(), insomnia, pos, route.breach(), false, LIE_TICKS));
+		PENDING.put(player.getUUID(), new Pending(player.getUUID(), insomnia, pos, defense.breach(), false, LIE_TICKS));
 	}
 
 	/** Left the bed early (sneak). The roll already happened, so the night still comes. */
@@ -241,8 +239,8 @@ public final class SleepShelter {
 			return "A monster is already close. The night would not pass.";
 		}
 		BlockPos pos = player.blockPosition();
-		SleepShelterMath.Route route = SleepShelterMath.search(new WorldView(level), pos.getX(), pos.getY(), pos.getZ());
-		double chance = SleepShelterMath.wakeChance(route.points());
+		SleepShelterMath.Defense defense = SleepShelterMath.evaluate(new WorldView(level), pos.getX(), pos.getY(), pos.getZ());
+		double chance = defense.wakeChance();
 		int percent = (int) Math.round(chance * 100.0);
 		// Same comparison as lying down: a roll under the chance wakes you.
 		double roll = level.getRandom().nextDouble();
@@ -254,10 +252,11 @@ public final class SleepShelter {
 		String where = "";
 		if (wake) {
 			where = " They would appear by the bed, and one would hit."
-					+ (route.breach() == null ? "" : " The way in would break.");
+					+ (defense.breach() == null ? "" : " The way in would break.");
 		}
-		return "Wake chance " + percent + "% (" + String.format(Locale.ROOT, "%.1f", route.points()) + " points). "
-				+ outcome + where;
+		String scores = String.format(Locale.ROOT, "house -%.0f, yard -%.0f, light -%.0f; %.0f%% of the ground is lit",
+				defense.house(), defense.yard(), defense.light(), defense.litShare() * 100.0);
+		return "Wake chance " + percent + "% (" + scores + "). " + outcome + where;
 	}
 
 	private static void finish(ServerPlayer player, Pending pending, boolean wake) {
@@ -616,9 +615,21 @@ public final class SleepShelter {
 		}
 
 		@Override
-		public boolean seesSky(int x, int y, int z) {
-			BlockPos pos = new BlockPos(x, y, z);
-			return loaded(pos) && level.canSeeSky(pos);
+		public int topY(int x, int z) {
+			if (!loaded(new BlockPos(x, 0, z))) {
+				return NO_GROUND;
+			}
+			return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		}
+
+		@Override
+		public int groundY(int x, int z) {
+			int y = topY(x, z);
+			// Water and lava are not ground anyone has to light.
+			if (y == NO_GROUND || !level.getFluidState(new BlockPos(x, y - 1, z)).isEmpty()) {
+				return NO_GROUND;
+			}
+			return y;
 		}
 
 		private boolean loaded(BlockPos pos) {
@@ -635,14 +646,9 @@ public final class SleepShelter {
 			if (!loaded(pos)) {
 				return 0;
 			}
-			// The raw sky value stays 15 at night, so open air looked like noon.
-			// A high window then had no "dark" block, and a room with no ground outside
-			// was treated as sealed. While you can sleep, open air is dark.
-			// A torch is block light, and that still counts.
-			if (level.isDarkOutside() && level.canSeeSky(pos)) {
-				return level.getBrightness(LightLayer.BLOCK, pos);
-			}
-			return level.getMaxLocalRawBrightness(pos, level.getSkyDarken());
+			// Only torches, lanterns, and the like. The night sky is never bright enough to count,
+			// and this way /evolvingthreats sleep gives the night answer at any time of day.
+			return level.getBrightness(LightLayer.BLOCK, pos);
 		}
 
 		private SleepShelterMath.Kind classify(int x, int y, int z) {
@@ -651,7 +657,7 @@ public final class SleepShelter {
 				return SleepShelterMath.Kind.UNLOADED;
 			}
 			if (level.getFluidState(pos).is(FluidTags.LAVA)) {
-				return SleepShelterMath.Kind.TOUGH;
+				return SleepShelterMath.Kind.LAVA;
 			}
 			BlockState state = level.getBlockState(pos);
 			if (state.getBlock() instanceof DoorBlock door) {
@@ -672,7 +678,9 @@ public final class SleepShelter {
 					|| state.getBlock() instanceof IronBarsBlock) {
 				return SleepShelterMath.Kind.FENCE;
 			}
-			if (state.getBlock() instanceof LadderBlock || state.getBlock() instanceof StairBlock) {
+			// Stair blocks are not here on purpose. They are ordinary blocks: a staircase is still
+			// walked one step at a time, and a wall built of stairs is a wall.
+			if (state.getBlock() instanceof LadderBlock) {
 				return SleepShelterMath.Kind.CLIMB;
 			}
 			VoxelShape shape = state.getCollisionShape(level, pos);

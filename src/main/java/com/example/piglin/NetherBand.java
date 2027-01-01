@@ -1,5 +1,6 @@
 package com.example.piglin;
 
+import com.example.advancement.ModAdvancements;
 import com.example.entity.NetherBandMember;
 import com.example.siege.SiegeNight;
 import com.example.threat.ThreatScale;
@@ -92,6 +93,21 @@ public final class NetherBand {
 	public static final int HOGLIN_MAX = 2;
 
 	/**
+	 * Chance (0.0–1.0) that a band owed now is the skeleton band, not the piglin band.
+	 * Rolled once when the wait ends, then kept until the band appears. 0.5 = even. 0 = piglins only. 1 = skeletons only.
+	 */
+	public static final float WITHER_BAND_CHANCE = 0.5f;
+
+	/** Wither skeletons in the skeleton band. Always this many. No armor; the game gives them a stone sword. */
+	public static final int WITHER_SKELETON_COUNT = 5;
+
+	/**
+	 * Health of each wither skeleton in the skeleton band, in half-hearts. 60 = 30 hearts.
+	 * Vanilla is 20 (10 hearts). Higher = they take longer to cut down.
+	 */
+	public static final float WITHER_SKELETON_HEALTH = 60.0f;
+
+	/**
 	 * How far from the bed (or from the player, if there is no bed) they appear, in blocks.
 	 * 32 and 48 = close enough to see, far enough that the world can finish drawing.
 	 * Never closer than the minimum, including the tick they step out of a portal.
@@ -157,6 +173,7 @@ public final class NetherBand {
 		long today = ThreatScale.worldDay(level);
 		if (!data.owed && data.dueDay >= 0L && today >= data.dueDay) {
 			data.owed = true;
+			data.withers = rollWithers(level.getRandom());
 			data.setDirty();
 		}
 		if (!data.owed) {
@@ -197,6 +214,7 @@ public final class NetherBand {
 			data.owed = true;
 			data.immediate = true;
 			data.dueDay = today;
+			data.withers = rollWithers(random);
 		}
 		data.setDirty();
 	}
@@ -225,11 +243,16 @@ public final class NetherBand {
 	 *
 	 * @return false when there is no ground for them
 	 */
-	public static boolean summonFor(ServerLevel level, ServerPlayer player) {
+	public static boolean summonFor(ServerLevel level, ServerPlayer player, boolean withers) {
 		if (level.dimension() != Level.OVERWORLD) {
 			return false;
 		}
-		return spawnFor(level, player, player.blockPosition());
+		return spawnFor(level, player, player.blockPosition(), withers);
+	}
+
+	/** Which band is owed: a coin with {@link #WITHER_BAND_CHANCE}. true = skeletons of the wither. */
+	private static boolean rollWithers(RandomSource random) {
+		return random.nextFloat() < WITHER_BAND_CHANCE;
 	}
 
 	/** True when this mob was placed in a Nether band. */
@@ -238,7 +261,11 @@ public final class NetherBand {
 	}
 
 	private static boolean trySpawn(ServerLevel level, NetherBandData data) {
-		if (level.getDifficulty() == Difficulty.PEACEFUL || SiegeNight.isWindowOpen(level)) {
+		if (level.getDifficulty() == Difficulty.PEACEFUL) {
+			return false;
+		}
+		// The fourth-trip band ignores a siege. Scheduled bands still wait for the siege to end.
+		if (!data.immediate && SiegeNight.isWindowOpen(level)) {
 			return false;
 		}
 		if (!data.immediate && !level.isBrightOutside()) {
@@ -252,17 +279,20 @@ public final class NetherBand {
 			return false;
 		}
 		Home home = homeOf(level, player);
-		if (home.pending) {
-			return false;
-		}
+		// Bed chunk not loaded: do not wait. The band comes out around the player, same as when there is no bed.
 		BlockPos destination = home.pos != null ? home.pos : player.blockPosition();
-		return spawnAround(level, player, destination);
+		// Fourth trip, and the bed is too far for a spot near the player: the band comes out around the player instead.
+		double farFromBed = (double) SPAWN_DISTANCE_FROM_PLAYER_MAX * SPAWN_DISTANCE_FROM_PLAYER_MAX;
+		if (data.immediate && home.pos != null && home.pos.distSqr(player.blockPosition()) > farFromBed) {
+			destination = player.blockPosition();
+		}
+		return spawnAround(level, player, destination, data.withers) > 0;
 	}
 
-	private static boolean spawnFor(ServerLevel level, ServerPlayer player, BlockPos fallback) {
+	private static boolean spawnFor(ServerLevel level, ServerPlayer player, BlockPos fallback, boolean withers) {
 		Home home = homeOf(level, player);
 		BlockPos destination = home.pos != null ? home.pos : fallback;
-		return spawnAround(level, player, destination);
+		return spawnAround(level, player, destination, withers) > 0;
 	}
 
 	@Nullable
@@ -336,14 +366,15 @@ public final class NetherBand {
 		return Home.none();
 	}
 
-	private static boolean spawnAround(ServerLevel level, ServerPlayer player, BlockPos destination) {
+	/** @return how many mobs actually appeared; 0 = no ground on the ring, or every spawn failed */
+	private static int spawnAround(ServerLevel level, ServerPlayer player, BlockPos destination, boolean withers) {
 		BlockPos center = findRingSpot(level, player, destination);
 		if (center == null) {
-			return false;
+			return 0;
 		}
 		RandomSource random = level.getRandom();
-		List<EntityType<? extends Mob>> members = rollMembers(random);
-		boolean spawned = false;
+		List<EntityType<? extends Mob>> members = rollMembers(random, withers);
+		int spawned = 0;
 		boolean centerUsed = false;
 		for (EntityType<? extends Mob> type : members) {
 			BlockPos pos;
@@ -357,14 +388,24 @@ public final class NetherBand {
 				continue;
 			}
 			if (spawnOne(level, pos, destination, type)) {
-				spawned = true;
+				spawned++;
 			}
+		}
+		// One mark on the card: piglin band or wither band. The test command uses this same spawn.
+		if (spawned > 0) {
+			ModAdvancements.onNetherBand(player, withers);
 		}
 		return spawned;
 	}
 
-	private static List<EntityType<? extends Mob>> rollMembers(RandomSource random) {
+	private static List<EntityType<? extends Mob>> rollMembers(RandomSource random, boolean withers) {
 		List<EntityType<? extends Mob>> members = new ArrayList<>();
+		if (withers) {
+			for (int i = 0; i < WITHER_SKELETON_COUNT; i++) {
+				members.add(net.minecraft.world.entity.EntityTypes.WITHER_SKELETON);
+			}
+			return members;
+		}
 		int piglins = rollCount(random, PIGLIN_MIN, PIGLIN_MAX);
 		int berserks = rollCount(random, BERSERK_MIN, BERSERK_MAX);
 		int hoglins = rollCount(random, HOGLIN_MIN, HOGLIN_MAX);
@@ -467,6 +508,14 @@ public final class NetherBand {
 		mob.snapTo(x, pos.getY(), z, yaw, 0.0f);
 		mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.EVENT, null);
 		mob.setBaby(false);
+		if (mob instanceof net.minecraft.world.entity.monster.skeleton.WitherSkeleton) {
+			// Health only. Sword and enchants came from finalizeSpawn, same as any wither skeleton in the Nether.
+			var health = mob.getAttribute(Attributes.MAX_HEALTH);
+			if (health != null) {
+				health.setBaseValue(WITHER_SKELETON_HEALTH);
+				mob.setHealth(WITHER_SKELETON_HEALTH);
+			}
+		}
 		if (mob instanceof AbstractPiglin piglin) {
 			piglin.setImmuneToZombification(true);
 		}

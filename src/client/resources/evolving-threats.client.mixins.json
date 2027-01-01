@@ -14,7 +14,14 @@
 		"PillagerArmorStateMixin",
 		"IllagerArmorFitMixin",
 		"ModelPartCubesAccessor",
-		"ModelPartCubeAccessor"
+		"ModelPartCubeAccessor",
+		"CreateWorldScreenReviveMixin",
+		"CreateWorldScreenInvoker",
+		"KeyboardInputReviveMixin",
+		"ClientInputAccessor",
+		"MinecraftReviveAccessor",
+		"MouseHandlerReviveMixin",
+		"AvatarRendererLyingMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

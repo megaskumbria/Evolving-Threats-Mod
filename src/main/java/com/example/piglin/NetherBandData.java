@@ -40,12 +40,19 @@ public final class NetherBandData extends SavedData {
 	/** Who last stepped into the Nether. The band uses their bed. Null if nobody this cycle. */
 	public @Nullable UUID traveler;
 
+	/**
+	 * Which band is owed, rolled once when the wait ends: true = skeletons of the wither, false = piglins.
+	 * Kept until the band appears, so a restart does not reroll it.
+	 */
+	public boolean withers;
+
 	public static final Codec<NetherBandData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.INT.optionalFieldOf("entries", 0).forGetter(data -> data.entries),
 			Codec.LONG.optionalFieldOf("due_day", -1L).forGetter(data -> data.dueDay),
 			Codec.BOOL.optionalFieldOf("owed", false).forGetter(data -> data.owed),
 			Codec.BOOL.optionalFieldOf("immediate", false).forGetter(data -> data.immediate),
-			UUIDUtil.STRING_CODEC.optionalFieldOf("traveler").forGetter(data -> Optional.ofNullable(data.traveler))
+			UUIDUtil.STRING_CODEC.optionalFieldOf("traveler").forGetter(data -> Optional.ofNullable(data.traveler)),
+			Codec.BOOL.optionalFieldOf("withers", false).forGetter(data -> data.withers)
 	).apply(instance, NetherBandData::new));
 
 	public static final SavedDataType<NetherBandData> TYPE = new SavedDataType<>(
@@ -58,12 +65,13 @@ public final class NetherBandData extends SavedData {
 	public NetherBandData() {
 	}
 
-	private NetherBandData(int entries, long dueDay, boolean owed, boolean immediate, Optional<UUID> traveler) {
+	private NetherBandData(int entries, long dueDay, boolean owed, boolean immediate, Optional<UUID> traveler, boolean withers) {
 		this.entries = entries;
 		this.dueDay = dueDay;
 		this.owed = owed;
 		this.immediate = immediate;
 		this.traveler = traveler.orElse(null);
+		this.withers = withers;
 	}
 
 	/** One copy per world, kept on the overworld. Any dimension can ask. */
@@ -78,6 +86,7 @@ public final class NetherBandData extends SavedData {
 		this.owed = false;
 		this.immediate = false;
 		this.traveler = null;
+		this.withers = false;
 		this.setDirty();
 	}
 }

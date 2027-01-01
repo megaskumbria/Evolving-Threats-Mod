@@ -1,0 +1,33 @@
+{
+  "parent": "evolving-threats:swapped",
+  "display": {
+    "icon": {
+      "id": "minecraft:glass"
+    },
+    "title": {
+      "translate": "advancements.evolving-threats.glass_stare.title"
+    },
+    "description": {
+      "translate": "advancements.evolving-threats.glass_stare.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 40,
+    "loot": [
+      "evolving-threats:advancement/glass_stare"
+    ]
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

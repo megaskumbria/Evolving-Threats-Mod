@@ -2,54 +2,61 @@ Sleep
 =====
 
 Type: a rule for beds in the Overworld. Not a mob.
-Code: sleep/SleepShelterMath.java (the price of a path, and the numbers to edit),
-     sleep/SleepShelter.java (the roll, the wake, the one or two mobs),
+Code: sleep/SleepShelterMath.java (how a bed is scored, and the numbers to edit),
+     sleep/SleepShelter.java (what each block counts as, the roll, the wake, the one or two mobs),
      sleep/SleepShelterData.java (a failed night is remembered),
      sleep/SleepShelterEvents.java (connection).
-     The command /evolvingthreats sleep prints the chance for the block under your feet
-     and rolls once. The roll is only text: nothing spawns, and the night is not skipped.
+     The command /evolvingthreats sleep prints the chance and the three scores for the spot you
+     stand in, and rolls once. The roll is only text: nothing spawns, and the night is not skipped.
 Threat scale: FIXED from the first night. The chance does not grow with the day.
 
 
 ESSENCE
 ----
-Lying down rolls one number. The game looks for the weakest way in, not the shortest
-and not the strongest wall. A gap in a fence beats a row of fences on the other side.
-If that way is cheap, you wake up and the clock does not jump.
-The moon keeps moving from the moment you closed your eyes.
-If the roll says the bed is safe, the night skips as in the normal game.
+Lying down rolls one number: the chance that the night wakes you.
+It starts at 100%, and three scores take percent off. Each has its own ceiling,
+so one cheap trick cannot buy full safety.
 
-The path walks on the ground, on ladders, and on stairs, out to 60 blocks.
-It does not fly, and it does not dig the whole hill. It only pays for blocks it actually crosses.
-If the bed is upstairs or down a hole and there is no stair, the path comes to the spot
-under (or over) the bed and then goes straight up or down that column.
-Blocks and light on the column count, including each floor the column passes through.
-A tall tower gets safer from those floors alone.
-A cave is walked along its tunnel, from the entrance to the bed.
-Stone beside the tunnel does not count. A deep cave does not become a fortress.
+  Chance = 100% - house - yard - light, never below 10%.
+  With nothing at all in the way it is 100%, whatever the light.
 
-Until 20 points, each point removes 4%.
-After 20, every 4 points removes 10%. It never falls below 10%.
-  0 = 100%, 2 = 92%, 4 = 84%, 16 = 36%, 20 = 20%, 24 and above = 10%.
+  HOUSE, up to 25. What stands between the bed and the open sky.
+    Open sky means at least 40 blocks of open ground. A hole in the roof or a tiny
+    roofless pen is still the house. So are inner walls, and walls inside a cave.
+  YARD, up to 40. What the night has to get past on top of the house: fences, walls, moats.
+    Lines add up. A house wall that is also the outer wall of the base counts too.
+  LIGHT, up to 25, or up to 10 with no yard. The share of lit ground from 6 to 24 blocks
+    away. Torches and lanterns count, the sky does not. Half of the ground lit is about 13.
 
-What adds points (SleepShelterMath):
-  • One fence, wall, pane, or closed gate on the path = 8. That alone is about 68%.
-  • Closed wooden door = 8, about 68%. Closed iron door = 12, about 52%.
-    A villager hut sits around 60–68%. Sixteen lit blocks on the same path as a wooden door reach 10%.
-  • One earth, wood, sand, or glass block the path breaks through = 10, about 60%.
-    Two of them are about 20%.
-  • One stone or brick block = 12, about 52%. Two of them are the 10% floor.
-  • One obsidian or bedrock block = 16, about 36%. The block is not broken.
-    Two of them are the 10% floor.
-  • One lit block on the path (light 8 or brighter, a torch) = 1.
-    A wooden door (8) plus sixteen lit blocks is 24, the 10% floor.
-    Torches off to the side, on a path the night does not use, add nothing.
-  • Stairs and ladders are a walk. They are not a wall.
-  • Open night ground is about light 4, so it adds nothing. Open ground is 100%.
-    An open unlit cave tunnel is 100% too.
+What one obstacle is worth:
+  15   fence, cobblestone wall block, glass pane, iron bars, closed gate, closed wooden door,
+       a wall or floor of earth, wood, sand or glass, a ditch, deep water or lava (a moat)
+  25   stone or brick, closed iron door
+  30   obsidian, bedrock (never broken)
 
-The search looks 60 blocks out and 96 blocks up or down. It does not load new chunks.
-It runs once, when you lie down.
+Obstacles are counted, not blocks: a wall 1 thick and a wall 6 thick are one obstacle each.
+Only the weakest way counts. A gap in a fence or an open door beats any wall elsewhere.
+So a stone house with a wooden door is worth the door.
+
+  Villager hut                                   15            85%
+  Stone house, iron door                         25            75%
+  The same with a fence around it                25 + 15       60%
+  The same with a stone wall around it           25 + 25       50%
+  Stone wall and a moat                          25 + 40       35%
+  Stone wall, moat and a lit yard                25 + 40 + 25  10%
+
+What the night can do:
+  • It steps up or down one block. Full blocks stacked only one high are not a wall. A fence is.
+  • It drops down up to 3 blocks. An open pit is no protection, and a mound against a wall
+    lets it over.
+  • It uses stairs and ladders. Stairs up to a hole in the roof are a way in.
+  • Straight above the bed it breaks a lid of any thickness: digging deeper does not help.
+    Straight below, a floor up to 2 thick. A cave farther down does not count.
+  • It jumps a moat up to 4 wide. A wider one cannot be crossed and still counts as one moat.
+    A pillar nobody can climb counts as one moat too.
+  • It does not break sideways through more than 8 blocks.
+
+The search looks 60 blocks out. It does not load new chunks. It runs once, when you lie down.
 
 
 WHAT YOU SEE
@@ -57,14 +64,14 @@ WHAT YOU SEE
 • The roll is made when you lie down. You stay down about 1.5 seconds (30 ticks).
 • Failed: 1 or 2 zombies or skeletons appear on the open floor beside the bed.
   A low ceiling still counts. One of them hits as you get up. They are ordinary mobs of this mod, not a named boss.
-• The first door, fence, or wall on the winning path is the one that breaks.
+• The first door, fence, or wall on the weakest way is the one that breaks.
   A door is gone (both halves, wood or iron).
   A fence loses the block they crossed, plus another fence above it if there is one.
   A stone or wood wall loses two blocks: the first block and the one above it,
   a gap about as tall as a player. A thicker wall is not dug all the way through.
   Obsidian and bedrock stay.
   The broken blocks drop, so the hole can be closed again.
-  Open ground and an open tunnel break nothing.
+  Open ground and a moat break nothing.
 • A monster already in the same room, within 16 blocks, wakes you with no new mob.
   One that is chasing you inside that room counts out to 60 blocks.
   A monster outside the walls does not count, even if it is just on the other side.
@@ -77,23 +84,29 @@ WHAT YOU SEE
 
 HOW TO TUNE
 ----
-Chances, radius, light, doors, walls: the SETTINGS block at the top of SleepShelterMath.java.
+All in the SETTINGS block at the top of SleepShelterMath.java.
+  A house alone protects more or less          HOUSE_MAX
+  Walls and moats matter more or less          YARD_MAX
+  Torches matter more or less                  LIGHT_MAX, LIGHT_MAX_NO_YARD
+  The best possible base                       MIN_PERCENT
+  A villager hut                               WOOD_DOOR_POINTS, SOFT_WALL_POINTS and FENCE_POINTS
+                                               (glass panes), together: only the weakest counts
+  How much open ground ends the house          OPEN_AREA
 How long you lie there, how close a monster must be, how many appear, how many blocks break: SleepShelter.java.
 Turn the whole rule off: SleepShelterMath.ENABLED = false.
 
 
 CHECK
 ----
-1. Stand in the open at night and use the bed. You are hit, and the time does not jump to morning.
+At night, /evolvingthreats sleep shows the chance and the three scores. It answers the same by day.
+1. Open ground: 100%. Use the bed: you are hit, and the time does not jump to morning.
 2. Try the same bed again the same night. You are refused.
-3. Sleep in a villager hut. /evolvingthreats sleep should show about 60–68%, not 10%.
-   A wooden door alone is about 68%. One wood or glass block is about 60%. One stone block is about 52%.
-   The 10% floor is a long lit path, or two stone blocks on the way in.
-   Most nights in a fortress the morning comes. About one night in ten does not.
-4. Stand on the bed block and run /evolvingthreats sleep. The chat shows the percent and one roll.
-   The command uses the block under your feet. If that roll would wake you and a door or a wall is the way in,
-   it also says the way in would break. Nothing appears.
-5. Dig a few blocks down under stone and sleep there. One stone block on the way in is about 52%.
-   Two stone blocks are about 10%. A closed wooden door alone is about 68%.
-   The door is gone on a failed night, and the mobs are beside the bed.
-   A stone wall loses two blocks. The rest of a thick wall stays.
+3. Villager hut: about 85%.
+4. Stone house with an iron door: 75%. Swap in a wooden door: 85%.
+5. Iron door again, then a fence around the house with at least 2 free blocks between them: 60%.
+   Take one fence block out: back to 75%.
+6. Dig down and close the way behind you. Dirt on top: 85%. Stone on top: 75%, at any depth.
+   An open staircase down: 100%.
+7. Two storeys of wood, sleeping upstairs. With stairs or a ladder: 85%. With neither: 75%,
+   the night has to get through the floor as well.
+8. Torches around a house with no fence or wall take off at most 10.

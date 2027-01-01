@@ -36,6 +36,8 @@ import com.example.piglin.HellBerserk;
 import com.example.piglin.NetherBand;
 import com.example.spawnerhead.SpawnerHeadMob;
 import com.example.sleep.SleepShelter;
+import com.example.revive.PlayerRevive;
+import com.example.revive.ReviveTestDummy;
 import com.example.threat.ThreatEvents;
 import com.example.threat.ThreatScale;
 import com.example.tool.FloatingTool;
@@ -230,6 +232,24 @@ public final class EvolvingThreatsCommands {
 		dispatcher.register(root.then(Commands.literal("sleep")
 				.executes(ctx -> sleepChance(ctx.getSource()))));
 
+		// Old worlds and dedicated servers start with revive off. See revive/PlayerRevive.java.
+		dispatcher.register(root.then(Commands.literal("revive")
+				.executes(ctx -> reviveStatus(ctx.getSource()))
+				.then(Commands.literal("on")
+						.executes(ctx -> reviveSet(ctx.getSource(), true)))
+				.then(Commands.literal("off")
+						.executes(ctx -> reviveSet(ctx.getSource(), false)))
+				.then(Commands.literal("test")
+						.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+						.executes(ctx -> ReviveTestDummy.spawn(ctx.getSource())))
+				.then(Commands.literal("time")
+						.then(Commands.argument("seconds", IntegerArgumentType.integer(
+										PlayerRevive.MIN_SECONDS, PlayerRevive.MAX_SECONDS))
+								.executes(ctx -> reviveTime(
+										ctx.getSource(),
+										IntegerArgumentType.getInteger(ctx, "seconds")
+								))))));
+
 		dispatcher.register(root.then(Commands.literal("day")
 				.executes(ctx -> dayStatus(ctx.getSource()))
 				.then(Commands.literal("set")
@@ -378,7 +398,11 @@ public final class EvolvingThreatsCommands {
 
 		dispatcher.register(Commands.literal("etnetherband")
 				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
-				.executes(ctx -> spawnNetherBand(ctx.getSource())));
+				.executes(ctx -> spawnNetherBand(ctx.getSource(), false)));
+
+		dispatcher.register(Commands.literal("etwitherband")
+				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.executes(ctx -> spawnNetherBand(ctx.getSource(), true)));
 
 		dispatcher.register(Commands.literal("etwhiteeyes")
 				.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
@@ -765,7 +789,7 @@ public final class EvolvingThreatsCommands {
 		return 1;
 	}
 
-	private static int spawnNetherBand(CommandSourceStack source) {
+	private static int spawnNetherBand(CommandSourceStack source, boolean withers) {
 		if (!(source.getLevel() instanceof ServerLevel level)) {
 			source.sendFailure(Component.literal("Must run on server level"));
 			return 0;
@@ -778,11 +802,11 @@ public final class EvolvingThreatsCommands {
 			source.sendFailure(Component.literal("The band only appears in the overworld"));
 			return 0;
 		}
-		if (!NetherBand.summonFor(level, player)) {
+		if (!NetherBand.summonFor(level, player, withers)) {
 			source.sendFailure(Component.literal("No open ground for the band"));
 			return 0;
 		}
-		source.sendSuccess(() -> Component.literal("Spawned nether band"), true);
+		source.sendSuccess(() -> Component.literal(withers ? "Spawned wither skeleton band" : "Spawned nether band"), true);
 		return 1;
 	}
 
@@ -1198,6 +1222,26 @@ public final class EvolvingThreatsCommands {
 		ItemStack stack = new ItemStack(Objects.requireNonNull(ModItems.ROTTEN_OVERSEER_SPAWN_EGG), count);
 		player.getInventory().add(stack);
 		source.sendSuccess(() -> Component.literal("Added Rotten Overseer spawn egg"), true);
+		return 1;
+	}
+
+	private static int reviveStatus(CommandSourceStack source) {
+		boolean on = PlayerRevive.enabled(source.getServer());
+		int seconds = PlayerRevive.seconds(source.getServer());
+		source.sendSuccess(() -> Component.literal(
+				"Revive is " + (on ? "on" : "off") + ", time " + seconds + " seconds"), false);
+		return 1;
+	}
+
+	private static int reviveSet(CommandSourceStack source, boolean on) {
+		PlayerRevive.setEnabled(source.getServer(), on);
+		source.sendSuccess(() -> Component.literal("Revive is now " + (on ? "on" : "off")), true);
+		return 1;
+	}
+
+	private static int reviveTime(CommandSourceStack source, int seconds) {
+		PlayerRevive.setSeconds(source.getServer(), seconds);
+		source.sendSuccess(() -> Component.literal("Revive time is now " + PlayerRevive.seconds(source.getServer()) + " seconds"), true);
 		return 1;
 	}
 }

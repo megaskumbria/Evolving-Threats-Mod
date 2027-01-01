@@ -75,6 +75,7 @@ Paths in the table are under `src/main/java/com/example/`.
 | Bastion (zombie/skeleton) | `bastion/Bastion.java` | `mobs/common/bastion.txt` |
 | Spiky | `spiky/Spiky.java` | `mobs/common/spiky.txt` |
 | Mirror | `mirror/Mirror.java` | `mobs/common/mirror.txt` |
+| Revive downed players | `revive/PlayerRevive.java` | `mobs/common/revive.txt` |
 
 ### Skeletons
 
@@ -155,6 +156,7 @@ Paths in the table are under `src/main/java/com/example/`.
 | Magma cube | `magma/MagmaCubeThreats.java` | `mobs/slimes/magma-cube.txt` |
 | Enderman swap | `enderman/EndermanSwap.java` | `mobs/endermen/swap-places.txt` |
 | Enderman moves blocks | `enderman/EndermanBlocks.java` | `mobs/endermen/moves-blocks.txt` |
+| Enderman stare through glass | `enderman/EndermanGlassStare.java` | `mobs/endermen/glass-stare.txt` |
 | Shulker shots and teleport | `shulker/ShulkerThreats.java` | `mobs/shulkers/shots-and-teleport.txt` |
 | Shulker closed shell | `shulker/ShulkerShellDurability.java` | `mobs/shulkers/closed-shell.txt` |
 | Piglin brute health | `piglin/PiglinBruteHealth.java` | `mobs/piglins/health.txt` |

@@ -8,6 +8,7 @@ import com.example.piglin.NetherBandEvents;
 import com.example.illager.IllagerPatrolEvents;
 import com.example.item.ModItems;
 import com.example.raid.RaidAnchorEvents;
+import com.example.revive.ReviveEvents;
 import com.example.siege.SiegeEvents;
 import com.example.sleep.SleepShelterEvents;
 import com.example.threat.ThreatEvents;
@@ -50,6 +51,7 @@ public class EvolvingThreats implements ModInitializer {
 		SiegeEvents.register();
 		SleepShelterEvents.register();
 		ThreatEvents.register();
+		ReviveEvents.register();
 		ModAdvancements.register();
 	}
 

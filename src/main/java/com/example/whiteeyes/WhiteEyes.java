@@ -1,5 +1,6 @@
 package com.example.whiteeyes;
 
+import com.example.revive.PlayerRevive;
 import com.example.EvolvingThreats;
 import com.example.MobNames;
 import com.example.threat.ThreatTable;
@@ -1042,7 +1043,7 @@ public class WhiteEyes extends Zombie {
 		ServerPlayer best = null;
 		double bestDist = Double.MAX_VALUE;
 		for (ServerPlayer player : level.players()) {
-			if (!player.isAlive() || player.isSpectator()) {
+			if (!player.isAlive() || player.isSpectator() || PlayerRevive.isDowned(player)) {
 				continue;
 			}
 			double dist = this.distanceToSqr(player);

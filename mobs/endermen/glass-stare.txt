@@ -1,0 +1,36 @@
+Enderman stare through glass
+============================
+
+Type: ordinary enderman. The player looks him in the eyes.
+Code: enderman/EndermanGlassStare.java (the glass rule),
+     mixin/EndermanGlassStareMixin.java (the vanilla stare check),
+     mixin/EndermanGlassStareGoalMixin.java (the search for who is staring),
+     mixin/EndermanStaredByInvoker.java (access to the stare check).
+
+Scale: FIXED. From day 0. Always on. The moon does not change it.
+
+
+WHAT HAPPENS
+------------
+In a normal game, glass hides you: you can look at an enderman through a window and he stays calm.
+Now a stare through glass angers him, the same as a stare in the open.
+
+Glass means glass, stained glass, tinted glass, and the panes of each.
+A carved pumpkin on the head still hides you.
+Iron bars, ice, leaves, water, and a stone wall still block the stare.
+
+He does not notice you through glass unless you look at him.
+That is different from zombies, who can notice you through a window on a rare roll.
+
+
+SETTINGS (EndermanGlassStare.java)
+----------------------------------
+  ENABLED ................ true — false restores the normal game: glass hides the stare again
+
+
+TEST
+----
+1. Stand behind a glass window and look an enderman in the eyes. He should freeze, then come for you.
+2. Wear a carved pumpkin and look through the same window. He should stay calm.
+3. Look through iron bars or a stone wall. He should stay calm.
+4. Stand behind glass and do not look at him. He should not notice you just because of the window.

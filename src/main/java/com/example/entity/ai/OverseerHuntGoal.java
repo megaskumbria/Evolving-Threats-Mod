@@ -1,5 +1,6 @@
 package com.example.entity.ai;
 
+import com.example.revive.PlayerRevive;
 import com.example.entity.ZombieOverseerEntity;
 import com.example.overseer.ZombieOverseer;
 import net.minecraft.server.level.ServerLevel;
@@ -56,7 +57,8 @@ public class OverseerHuntGoal extends Goal {
 		}
 
 		ServerPlayer player = serverLevel.getServer().getPlayerList().getPlayer(id);
-		if (player == null || !player.isAlive() || player.isCreative() || player.isSpectator()) {
+		if (player == null || !player.isAlive() || player.isCreative() || player.isSpectator()
+				|| PlayerRevive.isDowned(player)) {
 			return null;
 		}
 		if (player.level() != zombie.level()) {

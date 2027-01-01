@@ -96,7 +96,7 @@ public class HellBerserk extends PiglinBrute {
 
 	/**
 	 * How fast he breaks a block in rage, compared with a player holding the same axe.
-	 * 0.45 = a bit under half a player's speed. Zombies use 0.7.
+	 * 0.45 = a bit under half a player's speed. Zombies use 0.8.
 	 * Netherack goes quickly. Stone is slow: an axe is the wrong tool for it.
 	 * 1.0 = as fast as the player. He does not break blocks before rage.
 	 */

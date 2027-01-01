@@ -1,3 +1,18 @@
+1.3.6 for Minecraft 26.3
+
+- Skeletons can now spawn with bows enchanted with Punch I through Punch VIII, starting from Day 0. The spawn chance increases with difficulty progression.
+- Creepers' thrown TNT now burns for 1.5–2 seconds instead of 0.4 seconds.
+- Increased the speed at which zombies can break blocks from 0.3% to 0.7% of the player's block-breaking speed.
+- Zombies, skeletons, spiders, and creepers can now detect players through transparent blocks.
+- Entering the Nether now triggers the spawning of undead hordes in the Overworld. Their spawn probability depends on how frequently the player visits the Nether.
+- Zombies can now occasionally detect players from extremely long distances.
+- Rebalanced the White Eyes boss, which appears on Day 100 of survival. It is now less deadly.
+- Reworked the sleeping mechanics.
+- Skeletons can now destroy glass blocks and glass panes by shooting them with arrows.
+- Endermen now become hostile if the player looks at them through any transparent block.
+- Added new advancements.
+- Added the ability to revive dead players. This option can be configured when creating a world or toggled using a command.
+
 1.2.5 for Minecraft 26.3
 
 ## Changes 

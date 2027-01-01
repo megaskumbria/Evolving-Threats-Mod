@@ -1,5 +1,6 @@
 package com.example.grudge;
 
+import com.example.revive.PlayerRevive;
 import com.example.entity.RaidParticipantEntity;
 import com.example.entity.ZombieGrudgeEntity;
 import com.example.entity.ZombieOverseerEntity;
@@ -129,6 +130,11 @@ public final class PlayerGrudge {
 			return null;
 		}
 		if (player.level() != zombie.level()) {
+			clear(zombie);
+			return null;
+		}
+		// Knocked out (revive mode): the grudge is over.
+		if (PlayerRevive.isDowned(player)) {
 			clear(zombie);
 			return null;
 		}

@@ -1,5 +1,6 @@
 package com.example.entity.ai;
 
+import com.example.revive.PlayerRevive;
 import com.example.entity.RaidParticipantEntity;
 import com.example.raid.RaidAnchor;
 import com.example.raid.RaidRegistry;
@@ -70,7 +71,8 @@ public class RaidHuntGoal extends Goal {
 		}
 
 		ServerPlayer player = serverLevel.getServer().getPlayerList().getPlayer(id);
-		if (player == null || !player.isAlive() || player.isCreative() || player.isSpectator()) {
+		if (player == null || !player.isAlive() || player.isCreative() || player.isSpectator()
+				|| PlayerRevive.isDowned(player)) {
 			return null;
 		}
 		if (player.level() != mob.level()) {

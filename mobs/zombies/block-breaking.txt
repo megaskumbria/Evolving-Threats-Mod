@@ -32,9 +32,9 @@ PLAYER MEMORY (PlayerGrudge):
 
 2) BREAKING SPEED
 -------------------
-Same as the player's (block hardness + the tool in the zombie's hand), but multiplied by 0.7.
-  Dirt with a bare hand ............ ~1.1 sec
-  Stone with a bare hand ........... ~11 sec (slow without a pickaxe)
+Same as the player's (block hardness + the tool in the zombie's hand), but multiplied by 0.8.
+  Dirt with a bare hand ............ ~0.95 sec
+  Stone with a bare hand ........... ~9.4 sec (slow without a pickaxe)
   Stone with an iron pickaxe ....... ~0.5 sec
   Dirt with an iron shovel ......... ~0.2 sec
 Zombies get tools from the random weapons (RandomWeapons): pickaxe/shovel/axe/sword/hoe
@@ -62,7 +62,7 @@ SETTINGS (BlockBreaking.java)
 ------------------------------
   ENABLED ........................ true — turn all breaking on/off
   BREAKER_FRACTION ............... 1.0 — share of zombies that are breakers (1.0 = all, 0.3 = 30%)
-  SPEED_MULTIPLIER ............... 0.7 — speed multiplier relative to the player
+  SPEED_MULTIPLIER ............... 0.8 — speed multiplier relative to the player
   DROP_ITEMS ..................... false — whether items drop
   UNBREAKABLE_BLOCKS ............. bedrock, obsidian
   DIG_MAX_DISTANCE_TO_TARGET ..... 32 — they do not dig farther than this from the player

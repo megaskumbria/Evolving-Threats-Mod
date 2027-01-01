@@ -1,0 +1,39 @@
+{
+  "parent": "evolving-threats:sword_stayed",
+  "display": {
+    "icon": {
+      "id": "minecraft:gold_ingot"
+    },
+    "title": {
+      "translate": "advancements.evolving-threats.nether_band.title"
+    },
+    "description": {
+      "translate": "advancements.evolving-threats.nether_band.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "piglins": {
+      "trigger": "minecraft:impossible"
+    },
+    "withers": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100,
+    "loot": [
+      "evolving-threats:advancement/nether_band"
+    ]
+  },
+  "requirements": [
+    [
+      "piglins"
+    ],
+    [
+      "withers"
+    ]
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "evolving-threats:light_out",
+  "display": {
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancements.evolving-threats.far_sight.title"
+    },
+    "description": {
+      "translate": "advancements.evolving-threats.far_sight.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 40,
+    "loot": [
+      "evolving-threats:advancement/far_sight"
+    ]
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

@@ -1,5 +1,6 @@
 package com.example.siege;
 
+import com.example.revive.PlayerRevive;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -361,7 +362,8 @@ public final class SiegeWaves {
 		ServerPlayer best = null;
 		double bestDistance = max;
 		for (ServerPlayer player : level.players()) {
-			if (!isHuntable(player)) {
+			// A downed player (revive mode) is not marched on.
+			if (!isHuntable(player) || PlayerRevive.isDowned(player)) {
 				continue;
 			}
 			double distance = mob.distanceToSqr(player);

@@ -50,12 +50,8 @@ dependencies {
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	// Replay Mod — only to record videos in THIS client (gradlew runClient).
-	//clientRuntimeOnly = there is a mod when the client is started, it is not put on the server
-	// and does not fall into the jar of your mod. Players don't need it.
-	// Version 26.3-2.6.28 — for Minecraft 26.3. If you update the game, change the number here.
-	//Fashion page: https://modrinth.com/mod/replaymod
-	clientRuntimeOnly "maven.modrinth:replaymod:26.3-2.6.28"
+	// Replay Mod is disabled: it has no build for Minecraft 26.4 yet.
+	// To turn it back on, add a clientRuntimeOnly line with a version that matches minecraft_version.
 
 	// Tests for rules that do not need a running game, such as when a patrol has reached the house.
 	testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"

@@ -78,9 +78,11 @@ import java.util.UUID;
  *
  * <p>Minecraft cannot see a siege, a Spiky, or the threat scale, so every file
  * uses the "impossible" trigger. This class grants it when the moment happens.
- * The criterion name in every file is {@link #CRITERION}, except {@code tool_shapes}:
- * that card has one criterion per shape ({@code sword}, {@code axe}, {@code shovel},
- * {@code pickaxe}, {@code hoe}) so the screen can show 3 out of 5.
+ * The criterion name in every file is {@link #CRITERION}, except {@code tool_shapes}
+ * and {@code nether_band}. {@code tool_shapes} has one criterion per shape
+ * ({@code sword}, {@code axe}, {@code shovel}, {@code pickaxe}, {@code hoe}) so the
+ * screen can show 3 out of 5. {@code nether_band} has {@code piglins} and {@code withers}
+ * so the screen can show 1 out of 2.
  *
  * <p>Phase days are not copied here. They follow the skull on the threat bar
  * and the full bar: day {@link ThreatTable#SIEGE_FIRST_DAY} (25),
@@ -245,6 +247,9 @@ public final class ModAdvancements {
 	 *   <li>crossbow_flash — 4 gunpowder, 40 xp. A rocket from the crossbow hurt you.</li>
 	 *   <li>weaker_bite — strength potion (3:00, {@code minecraft:strength}), 100 xp. The bite applied weakness.</li>
 	 *   <li>bigger_flock — 1 white bed, 200 xp. The sleepless wave was larger than the game's own roll.</li>
+	 *   <li>glass_stare — 4 glass panes, 40 xp. A stare through glass angered him. An open stare does not count.</li>
+	 *   <li>nether_band — 1 golden apple, 100 xp. Both bands have appeared in the overworld: piglins, and wither skeletons. The reward waits for 2 out of 2.</li>
+	 *   <li>far_sight — 1 spyglass, 40 xp. A zombie noticed this player from past normal sight.</li>
 	 * </ul>
 	 * Nothing is hidden. Parents in the JSON are only the tree: who is drawn after whom.
 	 * The game shows the next two cards on a branch, the same way the vanilla tabs do.
@@ -338,6 +343,9 @@ public final class ModAdvancements {
 	private static final Identifier CROSSBOW_FLASH = EvolvingThreats.id("crossbow_flash");
 	private static final Identifier WEAKER_BITE = EvolvingThreats.id("weaker_bite");
 	private static final Identifier BIGGER_FLOCK = EvolvingThreats.id("bigger_flock");
+	private static final Identifier GLASS_STARE = EvolvingThreats.id("glass_stare");
+	private static final Identifier NETHER_BAND = EvolvingThreats.id("nether_band");
+	private static final Identifier FAR_SIGHT = EvolvingThreats.id("far_sight");
 
 	/** Entity types that add to {@link #KILL_COUNT_FIRST} and the two cards after it. */
 	private static final EntityType<?>[] COUNTED_UNDEAD = {
@@ -552,6 +560,31 @@ public final class ModAdvancements {
 	public static void onSwapped(ServerPlayer player) {
 		if (!player.isSpectator()) {
 			grant(player, SWAPPED);
+		}
+	}
+
+	/** A stare through glass just angered him. A stare in the open does not count. */
+	public static void onGlassStare(ServerPlayer player) {
+		if (!player.isSpectator()) {
+			grant(player, GLASS_STARE);
+		}
+	}
+
+	/**
+	 * A Nether band just appeared in the overworld for this player.
+	 * {@code withers} true marks the skeleton line; false marks the piglin line.
+	 * The reward waits until both lines are done.
+	 */
+	public static void onNetherBand(ServerPlayer player, boolean withers) {
+		if (!player.isSpectator()) {
+			grantCriterion(player, NETHER_BAND, withers ? "withers" : "piglins");
+		}
+	}
+
+	/** A zombie just noticed this player from past normal sight. A notice up close does not count. */
+	public static void onFarSight(ServerPlayer player) {
+		if (!player.isSpectator()) {
+			grant(player, FAR_SIGHT);
 		}
 	}
 
