@@ -11,7 +11,7 @@ Code: zombie/ZombieSorcerer.java (settings, spells, loot, command),
 
 HOW IT WORKS
 ------------
-1. On spawn the chance is SPAWN_CHANCE (0.1%, one in a thousand). FIXED: from day 40, does not grow with the threat scale.
+1. On spawn the chance is SPAWN_CHANCE (0.2%, one in five hundred). FIXED: from day 20, does not grow with the threat scale.
    Regular adult zombie only.
    husk, drowned, zombie villager, baby, Overseer and raid zombies do not become sorcerers.
 2. The leather is dyed black, as if with dye. The hoe has no enchantments.
@@ -45,7 +45,7 @@ Operator permissions are required. For the launch, get out of flight.
 SETTINGS (ZombieSorcerer.java)
 -------------------------------
   ENABLED ...................... true — false turns off spawning and spells
-  SPAWN_CHANCE ................. 0.001 — chance in the world (0.1%, one in a thousand). FIXED from day 40. The command does not roll the chance
+  SPAWN_CHANCE ................. 0.002 — chance in the world (0.2%, one in five hundred). FIXED from day 20. The command does not roll the chance
   HEALTH ....................... 80 — life, 40 hearts
   LAUNCH_WEIGHT ................ 70 — weight of the launch. Together with fire and pull the sum is 100 = percentages
   FIRE_WEIGHT .................. 15 — weight of the ignite

@@ -17,6 +17,7 @@ import com.example.skeleton.FastBowSkeleton;
 import com.example.skeleton.SkeletonCaptain;
 import com.example.skeleton.SkeletonHorseman;
 import com.example.skeleton.SkeletonPunchBow;
+import com.example.skeleton.CorrosionArrowSkeleton;
 import com.example.skeleton.HarmfulArrowSkeleton;
 import com.example.skeleton.RandomArrowSkeleton;
 import com.example.skeleton.SmallSkeleton;
@@ -31,6 +32,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
+import net.minecraft.world.entity.monster.skeleton.Parched;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.monster.skeleton.Stray;
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
@@ -94,6 +96,17 @@ public class SkeletonMixin {
 
 		// Ordinary skeleton, wanderer, marsh and desert. Weapon fashion - only the first two.
 		MobPotionBuffs.tryApply(skeleton);
+		// Desert skeleton keeps its vanilla kit, but can still roll corrosion arrows.
+		if (skeleton instanceof Parched) {
+			if (!bastion && !spiky && CorrosionArrowSkeleton.tryRoll(skeleton)) {
+				CorrosionArrowSkeleton.ensureBow(skeleton);
+				MobEnchantments.rollForSkeleton(skeleton);
+				SkeletonPunchBow.tryApply(skeleton);
+				CorrosionArrowSkeleton.stripFlame(skeleton);
+				skeleton.reassessWeaponGoal();
+			}
+			return;
+		}
 		if (!(skeleton instanceof Skeleton || skeleton instanceof Stray)) {
 			return;
 		}
@@ -119,14 +132,19 @@ public class SkeletonMixin {
 				&& RandomWeapons.tryEquipDualMelee(skeleton, RandomWeapons.SKELETON_DUAL_MELEE_CHANCE);
 		boolean totem = !sniper && !dualMelee && !small && MobTotem.tryEquip(skeleton);
 		boolean handsTaken = dualMelee || totem;
+		// Corrosion needs a bow. Dual melee already took it. Harmful and random arrows stay separate.
+		boolean corrosion = !sniper && !dualMelee && !bastion && !spiky && CorrosionArrowSkeleton.tryRoll(skeleton);
+		if (corrosion) {
+			CorrosionArrowSkeleton.ensureBow(skeleton);
+		}
 		// Accidental arrows: the bow remains, the arrow with effect is not placed in the hand.
 		// Two swords are removed from the bow - this skeleton does not give this chance.
-		if (!sniper && !dualMelee && !bastion && !spiky) {
+		if (!sniper && !dualMelee && !bastion && !spiky && !corrosion) {
 			RandomArrowSkeleton.tryRoll(skeleton);
 		}
 		boolean randomArrows = RandomArrowSkeleton.isActive(skeleton);
 		// Two melee weapons remove the bow. The totem, arrow, or sword occupy the other hand.
-		if (!sniper && !handsTaken && !randomArrows && !HarmfulArrowSkeleton.tryEquip(skeleton)) {
+		if (!sniper && !handsTaken && !randomArrows && !corrosion && !HarmfulArrowSkeleton.tryEquip(skeleton)) {
 			RandomWeapons.rollSkeletonLoadout(skeleton);
 			MobShields.tryEquip(skeleton);
 		} else if (randomArrows && !totem && !dualMelee) {
@@ -144,6 +162,9 @@ public class SkeletonMixin {
 		MobEnchantments.rollForSkeleton(skeleton);
 		// Punch III–VIII over normal enchants. The captain and 700 IQ don't get there.
 		SkeletonPunchBow.tryApply(skeleton);
+		if (corrosion) {
+			CorrosionArrowSkeleton.stripFlame(skeleton);
+		}
 		boolean fullSet = RandomArmor.rollForSkeleton(skeleton);
 		MobEnchantments.rollArmorForSkeleton(skeleton);
 		// One “special” head: spawner → beacon (jack) → distributor.
@@ -154,7 +175,7 @@ public class SkeletonMixin {
 			}
 		}
 		// Long-distance onions only in adults and only if the onions remain.
-		if (!small) {
+		if (!small && !corrosion) {
 			FastBowSkeleton.tryRoll(skeleton);
 		}
 		skeleton.reassessWeaponGoal();

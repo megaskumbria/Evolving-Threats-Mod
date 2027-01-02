@@ -110,7 +110,7 @@ public class ZombieMixin {
 			return;
 		}
 
-		// Raid anchor (from the 80th day, very rarely, at night on the surface). Details at RaidAnchorNatural.
+		// Raid anchor (from the 40th day, very rarely, at night on the surface). Details at RaidAnchorNatural.
 		if (!bastion && !spiky
 				&& level instanceof ServerLevel serverLevel
 				&& RaidAnchorNatural.tryConvertOnSpawn(zombie, serverLevel, spawnReason)) {

@@ -25,12 +25,13 @@ public final class PhantomBlindness {
 
 	/**
 	 * Chance (0.0-1.0) that the phantom can hang blindness when it appears.
-	 * 0.20 = 20%, approximately one in five. Throw one and separate from weakness:
+	 * 0.10 = 10%, one in ten. Raise this to see blinding phantoms more often.
+	 * Throw one and separate from weakness:
 	 Night pack, egg and team spawn.
 	 This phantom blinds every bite that has passed. The rest never.
 	 The days of peace do not depend. 0 = no blindness. 1 = each phantom hangs it.
 	 */
-	public static final float SPAWN_CHANCE = 0.20f;
+	public static final float SPAWN_CHANCE = 0.10f;
 
 	/**
 	 Blind, seconds. A random number from less to more inclusive.

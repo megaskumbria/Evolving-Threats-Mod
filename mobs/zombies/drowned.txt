@@ -10,7 +10,7 @@ Code: drowned/DrownedThreats.java (chances, healing, enchantments),
 
 WHAT HAPPENS
 --------------
-1. About every tenth one spawns in a turtle shell helmet with Protection II.
+1. About one in a hundred spawns in a turtle shell helmet with Protection II.
    That is damage resistance. If there is already an item on the head, the helmet is not put on.
 2. In water any drowned heals 2 health (one heart) every 3 seconds,
    until full. On land there is no healing.
@@ -30,7 +30,7 @@ WHAT HAPPENS
 SETTINGS (DrownedThreats.java)
 -------------------------------
 ENABLED — false returns regular drowned.
-HELMET_CHANCE — 0.10 = 10% with a helmet. 0 = none.
+HELMET_CHANCE — 0.01 = 1%, one in a hundred, with a helmet. 0 = none.
 HELMET_PROTECTION — Protection level. 2 = Protection II. 0 = helmet without enchantments. 4 = maximum.
 CHANNELING_CHANCE — 0.30 = Channeling on 30% of the tridents the game has already given out.
   The rest get Impaling, Loyalty, Riptide or Unbreaking. 0 = only these enchantments. 1 = always Channeling.

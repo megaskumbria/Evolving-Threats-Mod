@@ -11,7 +11,7 @@ Code: creeper/DynamiteCreeper.java (settings, throw, spawn command),
 
 HOW IT WORKS
 ------------
-1. On normal spawn, SPAWN_CHANCE (default 4%) to become a thrower.
+1. On normal spawn, SPAWN_CHANCE (1%, one in a hundred) to become a thrower.
 2. Does not melee the player and does not explode itself. If you get closer than 8 blocks — backs away.
 3. At 8–16 blocks it strafes sideways around the player (does not stand still) and throws dynamite.
    Dynamite flies toward the feet and hisses on the ground for about 1 second before it blows. Fuse 2 seconds. Pause between throws 8 seconds.
@@ -30,7 +30,7 @@ Creeper spawns 10 blocks in front of where you look and immediately targets you.
 SETTINGS (DynamiteCreeper.java)
 --------------------------------
   ENABLED ...................... true
-  SPAWN_CHANCE ................. 0.04 — world spawn chance (0.04 = 4%)
+  SPAWN_CHANCE ................. 0.01 — world spawn chance (0.01 = 1%, one in a hundred)
   RETREAT_DISTANCE ............. 8 — backs away closer than this
   THROW_MAX_DISTANCE ........... 16 — moves closer beyond this
   HOLD_DISTANCE ................ 12 — distance at which it circles

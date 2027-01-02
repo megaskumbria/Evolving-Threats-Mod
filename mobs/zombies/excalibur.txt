@@ -11,8 +11,8 @@ Code: zombie/ZombieExcalibur.java (settings, sword, loot, command),
 
 HOW IT WORKS
 ------------
-1. On spawn the chance is SPAWN_CHANCE (1%). FIXED: from day 40, does not grow with the threat scale.
-   Before day 40 there are none. An Excalibur that is already alive stays.
+1. On spawn the chance is SPAWN_CHANCE (0.2%, one in five hundred). FIXED: from day 20, does not grow with the threat scale.
+   Before day 20 there are none. An Excalibur that is already alive stays.
    Regular adult zombie only.
    husk, drowned, zombie villager, baby, Overseer and raid zombies do not become one.
 2. In hand there is always one sword, with equal chances: wood, stone, copper, iron or diamond.
@@ -52,15 +52,15 @@ COMMAND
   /etexcalibur
   /evolvingthreats spawn excalibur
 The zombie appears 6 blocks away in the direction you look. Each call rerolls the sword material.
-The day is not checked: the command works before day 40 as well.
+The day is not checked: the command works before day 20 as well.
 Operator permissions are required.
 
 
 SETTINGS (ZombieExcalibur.java)
 --------------------------------
   ENABLED ...................... true
-  SPAWN_CHANCE ................. 0.01 = 1%. FIXED from day 40. 0 = command only
-  Activation day ............... ThreatTable.EXCALIBUR_DAY = 40
+  SPAWN_CHANCE ................. 0.002 = 0.2%, one in five hundred. FIXED from day 20. 0 = command only
+  Activation day ............... ThreatTable.EXCALIBUR_DAY = 20
   SHARPNESS_LEVEL .............. 20. 5 = normal Sharpness V
   MAX_HEALTH ................... 50 = 25 hearts
   XP_REWARD .................... 30. 0 = no experience. Does not touch the experience multiplier

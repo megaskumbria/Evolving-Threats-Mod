@@ -57,9 +57,13 @@ public final class SapperCreeper {
 	 */
 	public static final int PATH_REACH_BLOCKS = 2;
 
-	/*How long to wait at the wall before the explosion, seconds (random number between them). */
-	public static final int WALL_DELAY_MIN_SECONDS = 8;
-	public static final int WALL_DELAY_MAX_SECONDS = 10;
+	/**
+	 * How long to wait at the wall before the explosion, seconds.
+	 * 4 and 4 = always 4 seconds. Raise both to give the player more time to leave.
+	 * If min and max differ, the wait is a random number between them.
+	 */
+	public static final int WALL_DELAY_MIN_SECONDS = 4;
+	public static final int WALL_DELAY_MAX_SECONDS = 4;
 
 	/**
 	 * Consider that the cryper hit the wall and is worth it if {@link #STUCK CHECK TICKS} tics
@@ -72,7 +76,7 @@ public final class SapperCreeper {
 
 	/**
 	 How many seconds does the player remember after he stopped seeing him (run into the house and closed).
-	 During this time manages to reach the wall, wait 8-10 seconds and explode.
+	 During this time manages to reach the wall, wait 4 seconds and explode.
 	 */
 	public static final int MEMORY_SECONDS = 90;
 

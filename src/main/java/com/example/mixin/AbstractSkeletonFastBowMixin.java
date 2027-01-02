@@ -1,9 +1,11 @@
 package com.example.mixin;
 
 import com.example.entity.BasiliskSkeletonEntity;
+import com.example.entity.CorrosionSkeletonEntity;
 import com.example.entity.FastBowSkeletonEntity;
 import com.example.entity.SniperSkeletonEntity;
 import com.example.skeleton.BasiliskSkeleton;
+import com.example.skeleton.CorrosionArrowSkeleton;
 import com.example.skeleton.FastBowSkeleton;
 import com.example.skeleton.SniperSkeleton;
 import net.minecraft.world.entity.LivingEntity;
@@ -37,6 +39,7 @@ public abstract class AbstractSkeletonFastBowMixin {
 		// First fast bow, then sniper: range 30 should not wipe 128.
 		FastBowSkeleton.apply(skeleton, bowGoal);
 		SniperSkeleton.apply(skeleton, bowGoal);
+		CorrosionArrowSkeleton.apply(skeleton, bowGoal);
 	}
 
 	@ModifyArg(
@@ -53,6 +56,9 @@ public abstract class AbstractSkeletonFastBowMixin {
 		}
 		if (isSniper()) {
 			return SniperSkeleton.ARROW_SPEED;
+		}
+		if (isCorrosion()) {
+			return CorrosionArrowSkeleton.ARROW_SPEED;
 		}
 		if (isFastBow()) {
 			return FastBowSkeleton.ARROW_SPEED;
@@ -77,6 +83,9 @@ public abstract class AbstractSkeletonFastBowMixin {
 	private double evolvingthreats$arrowArc(AbstractArrow arrow) {
 		if (isBasilisk()) {
 			return BasiliskSkeleton.arrowArc();
+		}
+		if (isCorrosion()) {
+			return CorrosionArrowSkeleton.arrowArc();
 		}
 		if (isFastBow()) {
 			return FastBowSkeleton.arrowArc();
@@ -137,6 +146,9 @@ public abstract class AbstractSkeletonFastBowMixin {
 		if (isSniper()) {
 			return Math.max(0.0f, SniperSkeleton.INACCURACY);
 		}
+		if (isCorrosion()) {
+			return Math.max(0.0f, CorrosionArrowSkeleton.INACCURACY);
+		}
 		return inaccuracy;
 	}
 
@@ -153,5 +165,11 @@ public abstract class AbstractSkeletonFastBowMixin {
 	private boolean isSniper() {
 		AbstractSkeleton skeleton = (AbstractSkeleton) (Object) this;
 		return skeleton instanceof SniperSkeletonEntity data && data.evolvingthreats$isSniper();
+	}
+
+	private boolean isCorrosion() {
+		AbstractSkeleton skeleton = (AbstractSkeleton) (Object) this;
+		return skeleton instanceof CorrosionSkeletonEntity data && data.evolvingthreats$getCorrosionLevel() > 0
+				&& CorrosionArrowSkeleton.ENABLED;
 	}
 }

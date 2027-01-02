@@ -19,7 +19,7 @@ import net.minecraft.world.level.Level;
  * 12–15 servants (count and gear in {@link RaidAnchor}).
  * Called from ZombieMixin on zombie spawn — same pattern as the zombie overseer.
  *
- * <p>Chance does not grow by day (FIXED in mobs.txt): from day 80 it simply turns on.
+ * <p>Chance does not grow by day (FIXED in mobs.txt): from day 40 it simply turns on.
  */
 public final class RaidAnchorNatural {
 
@@ -30,11 +30,11 @@ public final class RaidAnchorNatural {
 
 	/**
 	 * Chance (0.0–1.0) that a surface-night zombie becomes an anchor.
-	 * 0.001 = 0.1% (~one anchor per 1000 zombies).
+	 * 0.00125 = 0.125% (~one anchor per 800 zombies).
 	 * Overseer is 0.002 (0.2%). Raising this spawns anchors more often;
 	 * {@link #MIN_DAYS_BETWEEN} still prevents back-to-back anchors.
 	 */
-	public static final float SPAWN_CHANCE = 0.001f;
+	public static final float SPAWN_CHANCE = 0.00125f;
 
 	/**
 	 * Minimum game days between two natural anchors for the whole world.
@@ -43,7 +43,7 @@ public final class RaidAnchorNatural {
 	public static final int MIN_DAYS_BETWEEN = 5;
 
 	/**
-	 * First day anchors can appear — from ThreatTable.RAID_ANCHOR_DAY (80).
+	 * First day anchors can appear — from ThreatTable.RAID_ANCHOR_DAY (40).
 	 * Change that table entry to move the threshold with other features.
 	 */
 	public static final int FROM_DAY = ThreatTable.RAID_ANCHOR_DAY;

@@ -23,6 +23,7 @@ HOW IT WORKS
 5. Health 100 (50 hearts) even while looking broken.
 6. Eyes fully black. Cracks from CRACK_LEVEL: 3 = heaviest.
 7. Does not spawn in Nether or End. Despawns in peaceful.
+   Also despawns far from players like other monsters (a name tag keeps it).
 8. No iron drop on death — otherwise night would be an iron farm.
 
 

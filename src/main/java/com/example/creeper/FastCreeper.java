@@ -31,14 +31,14 @@ public final class FastCreeper {
 	public static final boolean ENABLED = true;
 
 	/**
-	 Chance (0.0–1.0) that a regular creeper will be super fast. 0.03 = 3%.
-	 FIXED from day 40 ({@link ThreatTable#FAST_CREEPER_DAY}): none before that day,
+	 Chance (0.0-1.0) that a regular creeper will be super fast. 0.01 = 1%, one in a hundred.
+	 FIXED from day 60 ({@link ThreatTable#FAST_CREEPER_DAY}): none before that day,
 	 then this chance exactly. Threat scale and the moon do not change it.
-	 The bomber and shield breaker have 5%, the charged creeper 1%.
-	 0 = commands only. 1 = every creeper is like this after day 40.
+	 Raise this to see super-fast creepers more often.
+	 0 = commands only. 1 = every creeper is like this after day 60.
 	 The command skips this roll and the day check.
 	 */
-	public static final float SPAWN_CHANCE = 0.03f;
+	public static final float SPAWN_CHANCE = 0.01f;
 
 	/**
 	 Speed of chase. The usual cryper 0.25 - the player's sprint away from him.
@@ -95,7 +95,7 @@ public final class FastCreeper {
 		if (reason == EntitySpawnReason.COMMAND || reason == EntitySpawnReason.MOB_SUMMONED) {
 			return;
 		}
-		// None before day 40. From that day the chance stays SPAWN_CHANCE; the moon does not change it.
+		// None before day 60. From that day the chance stays SPAWN_CHANCE; the moon does not change it.
 		if (!ThreatScale.reached(creeper.level(), ThreatTable.FAST_CREEPER_DAY)) {
 			return;
 		}

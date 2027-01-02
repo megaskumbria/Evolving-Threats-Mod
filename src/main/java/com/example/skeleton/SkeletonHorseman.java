@@ -38,11 +38,12 @@ public final class SkeletonHorseman {
 	public static final boolean ENABLED = true;
 
 	/**
-	 * Chance (0.0–1.0) that a normal surface-night skeleton spawns on a horse.
-	 * 0.05 = 5%. Rolled after armor and weapons, Overworld only, open sky above.
+	 * Chance (0.0-1.0) that a normal surface-night skeleton spawns on a horse.
+	 * 0.005 = 0.5%, one in two hundred. Raise this to see horsemen more often.
+	 * Rolled after armor and weapons, Overworld only, open sky above.
 	 * Caves, spawners, Nether, and thunder traps skip this roll.
 	 */
-	public static final float SPAWN_CHANCE = 0.05f;
+	public static final float SPAWN_CHANCE = 0.005f;
 
 	/**
 	 * Beyond this distance (blocks) horse and rider despawn like a normal skeleton.

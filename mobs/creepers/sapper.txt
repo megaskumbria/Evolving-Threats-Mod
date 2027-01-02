@@ -22,7 +22,7 @@ HOW IT WORKS
 4. Tower with no path up: approaches the base (within 2.2 blocks horizontally) and hisses.
    Walk away from the tower — hissing stops.
 5. No path and player not visible (house, wall, closed door): gets as close as possible,
-   presses against the wall, stands 8–10 seconds and explodes. This blast cannot be cancelled.
+   presses against the wall, stands 4 seconds and explodes. This blast cannot be cancelled.
    Remembers the player for 90 seconds (MEMORY_SECONDS), even if they went deep inside the house.
    If the door opens or the player is visible again before the wait ends — timer resets, creeper runs again.
 6. Flint and steel still ignites it. Fuse from flint and steel does not reset.
@@ -42,7 +42,7 @@ SETTINGS (SapperCreeper.java)
   DETONATE_HORIZONTAL .......... 2.2 — flush against support
   ELEVATED_BLOCKS .............. 2 — blocks higher to count as a tower
   PATH_REACH_BLOCKS ............ 2 — "can reach" if path gets this close
-  WALL_DELAY_MIN / MAX ......... 8 / 10 seconds until blast at wall
+  WALL_DELAY_MIN / MAX ......... 4 / 4 seconds until blast at wall
   STUCK_MOVE_BLOCKS / TICKS .... 0.6 blocks in 20 ticks — "stuck and standing"
   MEMORY_SECONDS ............... 90 — how long it remembers player without line of sight
   CHASE_MAX_DISTANCE ........... 40 — gives up beyond this

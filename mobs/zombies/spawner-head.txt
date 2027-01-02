@@ -19,7 +19,7 @@ code: client/spawnerhead/SpawnerHeadParticles.java (ENABLED, height HEAD_CENTER_
 
 HOW IT WORKS
 ------------
-1. On a normal spawn the chance to become a carrier is CARRIER_SPAWN_CHANCE (0.5% on day 100).
+1. None before day 20. From day 20 the chance to become a carrier grows: about 0.1% at the start of the curve, CARRIER_SPAWN_CHANCE (1%) on day 100. The moon shifts it.
 2. Every 2 player hits (sword, bow, any damage from the player) 1–2 mobs of the same kind appear nearby
    (a zombie calls a zombie, a skeleton — a skeleton, a husk — a husk…). The hit counter is reset after a summon.
 3. The summoned help can NEVER get a spawner on its head (no overpowered chain).
@@ -37,7 +37,7 @@ WHO CAN BE A CARRIER
 SETTINGS (SpawnerHeadMob.java)
 -------------------------------
   ENABLED ...................... true — on/off
-  CARRIER_SPAWN_CHANCE ......... 0.005 — chance on spawn at day 100 (0.5%). Early in the game it is 10 times lower
+  CARRIER_SPAWN_CHANCE ......... 0.01 — chance on spawn at day 100 (1%). None before day 20. After that the start of the curve is 10 times lower
   HITS_TO_SUMMON ............... 2 — player hits before a summon
   SUMMON_COUNT_MIN / MAX ....... 1 / 2 — how many mobs are summoned
   SUMMON_RADIUS ................ 3.0 — spawn radius (blocks)
@@ -46,6 +46,6 @@ SETTINGS (SpawnerHeadMob.java)
 
 TEST
 ----
-1. At night, wait for zombies/skeletons or /summon — look at the head (very rare, 0.5% by day 100).
+1. After day 20, at night, wait for zombies/skeletons or /summon — look at the head (rare, 1% by day 100).
 2. Hit the carrier 2 times — 1–2 of the same kind should appear nearby.
 3. To see it more often: temporarily set CARRIER_SPAWN_CHANCE = 1.0.

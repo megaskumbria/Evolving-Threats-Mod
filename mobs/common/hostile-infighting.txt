@@ -1,0 +1,48 @@
+HOSTILE INFIGHTING
+==================
+
+Type: all hostile mobs. Not a separate mob.
+Code: infight/MobInfighting.java (on/off switch),
+     mixin/MobInfightingHurtByMixin.java (zombie, skeleton, creeper, spider, witch, and other goal mobs),
+     mixin/MobInfightingSensorMixin.java (brain mobs that remember who hurt them),
+     mixin/MobInfightingPiglinMixin.java, mixin/MobInfightingPiglinBruteMixin.java,
+     mixin/MobInfightingHoglinMixin.java, mixin/MobInfightingZoglinMixin.java,
+     mixin/MobInfightingWardenMixin.java.
+
+Scale: FIXED. Always on from day 0. The moon does not change it.
+
+
+WHAT HAPPENS
+------------
+In vanilla, a hit makes the victim remember the attacker and start a fight.
+The usual case: a skeleton shoots at you, the arrow hits a zombie, the zombie turns
+and attacks the skeleton.
+
+Now a hostile mob still takes that damage, but does not pick a fight with another
+hostile mob because of the hit. The skeleton can still kill the zombie. The zombie
+keeps chasing you if it already was.
+
+Hostile means the game's enemy mobs: zombies, skeletons, creepers, spiders, witches,
+piglins, hoglins, slimes, and the same kind of night threats from this mod.
+
+Not these: iron golems, wolves, snow golems, and other helpers. If a skeleton hits
+an iron golem, the golem still fights back. If a wolf is hit, the wolf still fights back.
+A player hit still angers mobs as before.
+
+Piglins still hunt hoglins. That hunt is not revenge for a stray arrow.
+
+
+SETTINGS (MobInfighting.java)
+-----------------------------
+  ENABLED ..... false — vanilla revenge comes back: a stray hit starts a fight again
+                true — hostile mobs ignore those hits when choosing a target
+
+
+TEST
+----
+1. At night, stand so a skeleton is shooting at you and a zombie is between you.
+   When an arrow hits the zombie, the zombie should keep coming to you, not turn on the skeleton.
+2. Let a skeleton arrow hit a zombie with no player nearby. They should not start a duel.
+3. Hit a zombie with a skeleton spawn egg fight: damage still shows, hearts drop.
+4. Let a skeleton hit a village iron golem. The golem should still attack the skeleton.
+5. Set ENABLED to false and restart. The old revenge fight should return.

@@ -25,15 +25,15 @@ Double XP for killing any hostile mob. A bare mob usually gives 10 instead of 5.
 - Can gather on light and destroy light sources. — FROM DAY 40
 - Jack-o’-lantern on head attracts nearby zombies. — GROWING
 - Can spawn with TNT and blast obstacles. — GROWING
-- Can spawn with spawner on head; every second hit summons two helpers. — GROWING
-- Sorcerer zombie: launch, fire, pull player — FROM DAY 40, FIXED CHANCE
-- Excalibur zombie: Sharpness 20 sword, 50 HP, 30 XP; sword never drops, name tag drops; armor/shield like normal — FROM DAY 40, FIXED CHANCE
+- Can spawn with spawner on head; every second hit summons two helpers. — FROM DAY 20, GROWING
+- Sorcerer zombie: launch, fire, pull player — FROM DAY 20, FIXED CHANCE
+- Excalibur zombie: Sharpness 20 sword, 50 HP, 30 XP; sword never drops, name tag drops; armor/shield like normal — FROM DAY 20, FIXED CHANCE
 - Mjölnir zombie: Knockback 20 mace; mace drops very rarely, name tag and extra XP; random armor possible — FIXED
 - Can steal item from player hands — FIXED
-- Mini-boss “Rotten Overseer”: follows player everywhere, summons help, heavy dual-axe damage — FROM DAY 60, FIXED CHANCE
-- Bastion: 1000 HP, no knockback, Speed potion useless, 200 XP; armor/enchants/block break like normal zombie — FROM DAY 60, FIXED CHANCE
-- Spiky: one armor piece pierces 7–8 hearts through armor and Protection; rest like normal. 0.2% — FROM DAY 40, FIXED CHANCE
-- Mini-boss “Raid Anchor”: 12–15 well-equipped servants; while anchor lives, servants hear the player — FROM DAY 80, FIXED CHANCE
+- Mini-boss “Rotten Overseer”: follows player everywhere, summons help, heavy dual-axe damage — FROM DAY 40, FIXED CHANCE
+- Bastion: 1000 HP, no knockback, Speed potion useless, 200 XP; armor/enchants/block break like normal zombie — FROM DAY 20, FIXED CHANCE
+- Spiky: one armor piece pierces 7–8 hearts through armor and Protection; rest like normal. 0.2% — FROM DAY 20, FIXED CHANCE
+- Mini-boss “Raid Anchor”: 12–15 well-equipped servants; while anchor lives, servants hear the player — FROM DAY 40, FIXED CHANCE
 
 5. Skeletons
 - Random health 20–40 HP. — GROWING
@@ -44,20 +44,21 @@ Double XP for killing any hostile mob. A bare mob usually gives 10 instead of 5.
 - Can spawn on horses. — FIXED
 - Harmful effect arrows. — GROWING
 - Skeleton arrows break glass and glass panes. — FIXED
-- Random-arrow skeleton: cycles ten effects (fire, blind, poison, hunger, slowness, weakness, wither, nausea, levitation, instant damage), no repeat; no arrow in hand; armor/enchants/fast bow like normal. 1% — FIXED
+- Random-arrow skeleton: cycles ten effects (fire, blind, poison, hunger, slowness, weakness, wither, nausea, levitation, instant damage), no repeat; no arrow in hand; armor/enchants/fast bow like normal. — FIXED
 - Sniper: shoots from 128 blocks, bow in main hand, melee in offhand; 6 hearts arrow damage before armor; fast bow speeds draw only. 1 in 500 — FIXED
+- Corrosion arrows: oxidize armor except leather; shield blocks the effect but wears fast. 1 in 200 — FIXED
 - Dual wield melee + bow by range. — GROWING
 - Jack-o’-lantern head + fire arrows. — GROWING
 - Dispenser on head, arrow barrage. — GROWING
 - Baby skeletons can spawn. — FIXED
-- Skeleton captain with escort — FROM DAY 60, FIXED CHANCE
+- Skeleton captain with escort — FROM DAY 40, FIXED CHANCE
 - Spawner on head; every second hit summons two — GROWING
 - Tactician: charges after harmful arrow hit — GROWING
 - Bow punch III–VIII, not in loot — GROWING
 - Disarm on hit chance — FIXED
 - Rare Basilisk: extreme bow, armor, black shield, 100 HP — FROM DAY 80, FIXED CHANCE
-- Bastion like zombie variant — FROM DAY 60, FIXED CHANCE
-- Spiky like zombie variant — FROM DAY 40, FIXED CHANCE
+- Bastion like zombie variant — FROM DAY 20, FIXED CHANCE
+- Spiky like zombie variant — FROM DAY 20, FIXED CHANCE
 - Double fire rate skeleton — GROWING
 
 6. Wither skeletons
@@ -71,7 +72,7 @@ Double XP for killing any hostile mob. A bare mob usually gives 10 instead of 5.
 - Can throw TNT. — FIXED
 - Can break shield in one explosion. — FIXED
 - Can spawn charged — FIXED
-- Super-fast creeper, 0.5 s fuse, cannot outrun. 3% — FROM DAY 40, FIXED CHANCE
+- Super-fast creeper, 0.5 s fuse, cannot outrun. — FROM DAY 60, FIXED CHANCE
 - Feint creeper: looks normal, at 6–7 blocks speeds up like super-fast, 0.5 s fuse, no name tag. 0.3% — FROM DAY 40, FIXED CHANCE
 - Magnet creeper: after it notices you, you can hold the edge of its sight, then it reels you in. 1% — FROM DAY 40, FIXED CHANCE. Can be charged
 
@@ -152,8 +153,8 @@ Other changes:
 - Sieges on bases; cannot sleep that night — FROM DAY 25
 - White Eyes on night 100, then every 100 nights, until killed — FROM DAY 100
 - Bed does not skip a night for free — FIXED
-- Undead siege mix (zombies, skeletons, creepers, spiders, witches, phantoms); no drowned/slimes — FROM DAY 25
-- Wither skeletons in siege only if someone visited Nether once per world — FIXED
+- Undead siege mix (zombies, skeletons, creepers, spiders, witches); no drowned/slimes/phantoms/wither skeletons — FROM DAY 25
 - Illager siege 25% from day 40 — FIXED
 - One faction per siege, never mixed
 - Revive downed players — not on the threat scale
+- Hostile mobs do not start a fight with each other after a stray hit — FIXED

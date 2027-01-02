@@ -13,7 +13,7 @@ One roll on spawn: matriarch → weaver → swarm (see "SPIDERS: SWARM" below) �
 A summoned spider (swarm helper) skips this roll and stays regular.
 
 
-WEAVER (WEAVER_SPAWN_CHANCE = 10%)
+WEAVER (WEAVER_SPAWN_CHANCE = 2%, one in fifty)
 -------------------------------
 Looks the same as a regular spider.
 While it sees the player (up to 12 blocks, line of sight) — every 5–9 sec it places cobweb
@@ -23,7 +23,7 @@ If there is nowhere to place cobweb (cell occupied / water) — retry in 1 sec.
 Does not work if /gamerule mobGriefing is off (RESPECT_MOB_GRIEFING).
 
 
-MATRIARCH (MATRIARCH_SPAWN_CHANCE = 4%)
+MATRIARCH (MATRIARCH_SPAWN_CHANCE = 1 in 150)
 -----------------------------------
 Spider with 40 HP (regular has 16), size x1.3 — to tell them apart.
 Bite is 4 hearts (a regular spider is 2 hearts). Fixed from day 0, does not grow.
@@ -35,8 +35,8 @@ Matriarchs do not appear during chunk generation (there is no real world there f
 SETTINGS (SpiderThreats.java)
 ------------------------------
   ENABLED ...................... true — enable/disable all
-  WEAVER_SPAWN_CHANCE .......... 0.10 — weaver chance
-  MATRIARCH_SPAWN_CHANCE ....... 0.04 — matriarch chance
+  WEAVER_SPAWN_CHANCE .......... 0.02 — weaver chance, one in fifty
+  MATRIARCH_SPAWN_CHANCE ....... 1/150 — matriarch chance, one in one hundred fifty
   WEB_COOLDOWN_MIN/MAX_SECONDS . 5 / 9 — pause between cobwebs
   WEB_MAX_DISTANCE ............. 12 — range for placing web
   MATRIARCH_MAX_HEALTH ......... 40 — matriarch health

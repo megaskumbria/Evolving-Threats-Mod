@@ -41,13 +41,16 @@ public final class SpiderThreats {
 	public static final boolean ENABLED = true;
 
 	/**
-	 * Chance (0.0–1.0) that a normal spider spawns as a WEAVER. 0.10 = 10%.
-	 * Shared roll with matriarch: matriarch is checked first.
+	 * Chance (0.0-1.0) that a normal spider spawns as a WEAVER. 0.02 = 2%, one in fifty.
+	 * Raise this to see weavers more often. Shared roll with matriarch: matriarch is checked first.
 	 */
-	public static final float WEAVER_SPAWN_CHANCE = 0.10f;
+	public static final float WEAVER_SPAWN_CHANCE = 0.02f;
 
-	/** Chance (0.0–1.0) for MATRIARCH. 0.04 = 4% (uncommon). */
-	public static final float MATRIARCH_SPAWN_CHANCE = 0.04f;
+	/**
+	 * Chance (0.0-1.0) for MATRIARCH. 1/150 = about 0.67%, one in one hundred fifty.
+	 * Raise this to see matriarchs more often.
+	 */
+	public static final float MATRIARCH_SPAWN_CHANCE = 1.0f / 150.0f;
 
 	// --- Weaver ---
 

@@ -53,4 +53,4 @@ SETTINGS (Bastion.java)
   MAX_HEALTH .................. 1000
   XP_REWARD ................... 200 — XP on kill. 0 = no XP
   KNOCKBACK_RESISTANCE ........ 1.0 — immovable. 0 = normal
-  Day ........................ ThreatTable.BASTION_DAY = 60. Chance does not grow with day.
+  Day ........................ ThreatTable.BASTION_DAY = 20. Chance does not grow with day.

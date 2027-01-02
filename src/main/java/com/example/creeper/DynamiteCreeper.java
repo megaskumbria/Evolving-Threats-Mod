@@ -28,10 +28,11 @@ public final class DynamiteCreeper {
 	public static final boolean ENABLED = true;
 
 	/**
-	 * Chance (0.0-1.0) that a common cryper will be a thrower when it appears in the world.
-	 * 0.04 = 4%. The Spawn team doesn't take that chance - it always creates a thrower.
+	 * Chance (0.0-1.0) that a common creeper will be a thrower when it appears in the world.
+	 * 0.01 = 1%, one in a hundred. Raise this to see throwers more often.
+	 * The spawn command does not roll this chance - it always creates a thrower.
 	 */
-	public static final float SPAWN_CHANCE = 0.04f;
+	public static final float SPAWN_CHANCE = 0.01f;
 
 	/**
 	 Closer than that (blocks) the cryper is backing away from the player and does not throw dynamite.

@@ -16,7 +16,7 @@ import java.util.UUID;
  * <ul>
  The path is there - runs up to the support (floor, top of the tower) and tears it up; >>
  * The tower without a way up - tears the base;</li >>
- There is no way (house, wall) - comes as close as possible, rests and after 8-10 seconds explodes against the wall,
+ There is no way (house, wall) - comes as close as possible, rests and after 4 seconds explodes against the wall,
  * Even if the player has gone deep into the house or is out of sight. </li/ >>
  * </ul>
  The player remembers {@link SapperCreeper#MEMORY SECONDS} seconds: vanilla AI quickly loses target without line of sight.
@@ -146,7 +146,7 @@ public class SapperBreachGoal extends Goal {
 			return;
 		}
 
-		// There is no way and the player is not visible (house, wall). Approach as we can, rest – then 8-10 seconds and explosion.
+		// There is no way and the player is not visible (house, wall). Approach as we can, rest, then 4 seconds and explosion.
 		// While we go, the countdown does not start: the kick and short stop in the field do not fall here.
 		if (!wallTimerStarted && stuck) {
 			wallTimerStarted = true;

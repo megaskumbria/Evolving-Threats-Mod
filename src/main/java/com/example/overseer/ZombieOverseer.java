@@ -38,7 +38,9 @@ public final class ZombieOverseer {
 
 	// ===================== SETTINGS (change these numbers) =====================
 
-	/*A chance at the spawn of an ordinary zombie to become a guard. 0.002 = 0.2% (was 0.6%, too often). */
+	/* Chance (0.0–1.0) that an ordinary zombie becomes an overseer. 0.002 = 0.2%, one in five hundred.
+	 * None before ThreatTable.OVERSEER_DAY (40). From that day the chance stays this number; moon ignored.
+	 * Raise this to see overseers more often. 0 = command and egg only. */
 	public static final float SPAWN_CHANCE = 0.002f;
 
 	/*Health. 100 = 50 hearts. The random 20-40 zombies do not remain. */

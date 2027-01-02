@@ -46,12 +46,13 @@ public final class RandomArrowSkeleton {
 	public static final boolean ENABLED = true;
 
 	/**
-	 The chance (0.0–1.0) that an ordinary skeleton or wanderer will shoot these effects.
-	 * 0.01 = 1%, one in a hundred.
+	 The chance (0.0-1.0) that an ordinary skeleton or wanderer will shoot these effects.
+	 * 0.0125 = 1.25%, one in eighty.
 	 FIXED: From day one, the threat scale and the moon do not rise.
+	 Raise this to see these skeletons more often. 0.01 = 1%, one in a hundred.
 	 Two swords are removed bow - this skeleton does not throw this chance. 0 = commands only.
 	 */
-	public static final float SPAWN_CHANCE = 0.01f;
+	public static final float SPAWN_CHANCE = 0.0125f;
 
 	/**
 	 Arson after hit, in seconds. 5 = like a fire arrow in a normal game.

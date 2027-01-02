@@ -29,6 +29,7 @@ import com.example.zombie.ZombieExcalibur;
 import com.example.zombie.ZombieMjolnir;
 import com.example.zombie.ZombieSorcerer;
 import com.example.ritual.RitualBand;
+import com.example.skeleton.CorrosionArrowSkeleton;
 import com.example.skeleton.RandomArrowSkeleton;
 import com.example.skeleton.SniperSkeleton;
 import com.example.skeleton.TacticianSkeleton;
@@ -108,6 +109,13 @@ public final class EvolvingThreatsCommands {
 						.executes(ctx -> spawnRandomArrow(ctx.getSource())))
 				.then(Commands.literal("sniper")
 						.executes(ctx -> spawnSniper(ctx.getSource())))
+				.then(Commands.literal("corrosion")
+						.executes(ctx -> spawnCorrosion(ctx.getSource(), 0))
+						.then(Commands.argument("level", IntegerArgument.integer(1, 3))
+								.executes(ctx -> spawnCorrosion(
+										ctx.getSource(),
+										IntegerArgument.getInteger(ctx, "level")
+								))))
 				.then(Commands.literal("patrol")
 						.executes(ctx -> spawnPatrol(ctx.getSource())))
 				.then(Commands.literal("alchemist")
@@ -178,10 +186,10 @@ public final class EvolvingThreatsCommands {
 		//   Start - night of siege at once (in the day mobs burn in the sun, this is normal).
 		//   Warn/start undead is the same, but it is necessary to undead and creatures (zombies, crypers, spiders...).
 		//   Warn/start illagers – the same, but necessarily illagers (robbers, ruiners...), the day is not checked.
-		//   Warning/start is a 100% siege from one species: zombie, skeleton, wither skeleton,
-		//                         creeper, spider, witch, phantom,
+		//   Warning/start is a 100% siege from one species: zombie, skeleton,
+		//                         creeper, spider, witch,
 		//                         pillager, vindicator, evoker, ravager.
-		//                         wither skeleton does not verify if a player has been to Hell.
+		//                         Phantoms and wither skeletons are not siege mobs.
 		//   Stop the siege.
 		//   in <days> - to appoint a siege after so many game days (0 = night today).
 		var siegeWarn = Commands.literal("warn")
@@ -197,6 +205,9 @@ public final class EvolvingThreatsCommands {
 				.then(Commands.literal("illagers")
 						.executes(ctx -> siegeStart(ctx.getSource(), SiegeComposition.Faction.ILLAGER)));
 		for (SiegeComposition.Kind kind : SiegeComposition.Kind.values()) {
+			if (!SiegeComposition.allowedInSiege(kind, true)) {
+				continue;
+			}
 			String name = kind.name().toLowerCase(java.util.Locale.ROOT);
 			siegeWarn.then(Commands.literal(name)
 					.executes(ctx -> siegeWarnKind(ctx.getSource(), kind)));
@@ -311,6 +322,15 @@ public final class EvolvingThreatsCommands {
 		dispatcher.register(Commands.literal("etsniper")
 				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.executes(ctx -> spawnSniper(ctx.getSource())));
+
+		dispatcher.register(Commands.literal("etcorrosion")
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
+				.executes(ctx -> spawnCorrosion(ctx.getSource(), 0))
+				.then(Commands.argument("level", IntegerArgument.integer(1, 3))
+						.executes(ctx -> spawnCorrosion(
+								ctx.getSource(),
+								IntegerArgument.getInteger(ctx, "level")
+						))));
 
 		dispatcher.register(Commands.literal("etalchemist")
 				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
@@ -885,6 +905,24 @@ public final class EvolvingThreatsCommands {
 		}
 		SniperSkeleton.spawn(level, pos, lookAt);
 		source.sendSuccess(() -> Component.literal("Spawned sniper skeleton"), true);
+		return 1;
+	}
+
+	private static int spawnCorrosion(CommandSourceStack source, int corrosionLevel) {
+		if (!(source.getLevel() instanceof ServerLevel level)) {
+			source.sendFailure(Component.literal("Must run on server level"));
+			return 0;
+		}
+		LivingEntity lookAt = null;
+		Vec3 pos;
+		if (source.getEntity() instanceof ServerPlayer self) {
+			pos = self.position().add(self.getLookAngle().scale(4.0));
+			lookAt = self;
+		} else {
+			pos = source.getPosition();
+		}
+		CorrosionArrowSkeleton.spawn(level, pos, lookAt, corrosionLevel);
+		source.sendSuccess(() -> Component.literal("Spawned corrosion skeleton"), true);
 		return 1;
 	}
 

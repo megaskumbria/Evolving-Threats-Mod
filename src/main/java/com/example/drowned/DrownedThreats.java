@@ -37,10 +37,11 @@ public final class DrownedThreats {
 
 	/**
 	 Chance (0.0-1.0) to appear in a turtle helmet.
-	 * 0.10 = 10%, approximately one in ten. 0 = no helmet. 1 = everyone's helmet.
+	 * 0.01 = 1%, one in a hundred. Raise this to see turtle helmets more often.
+	 * 0 = no helmet. 1 = everyone's helmet.
 	 If something is already on the head, the helmet is not worn.
 	 */
-	public static final float HELMET_CHANCE = 0.10f;
+	public static final float HELMET_CHANCE = 0.01f;
 
 	/**
 	 The level of charm "Protection" on the helmet. That's what damage resistance is.

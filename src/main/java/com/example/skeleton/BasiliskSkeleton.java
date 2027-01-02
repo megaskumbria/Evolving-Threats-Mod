@@ -52,10 +52,12 @@ public final class BasiliskSkeleton {
 
 	/**
 	 * Chance (0.0-1.0) that a normal skeleton will become a Basilisk.
-	 0.002 = 0.2%, less than the captain (0.6%). The team doesn't give up that chance.
-	 Skeleton spawner also throws this chance. Called for help and /summon - No.
+	 * 0.001 = 0.1%, one in a thousand. Raise this to see Basilisk more often.
+	 * None before ThreatTable.BASILISK_DAY (80). From that day the chance stays this number.
+	 * The command does not roll this chance. Skeleton spawner also throws this chance.
+	 * Summoned help and /summon - no.
 	 */
-	public static final float SPAWN_CHANCE = 0.002f;
+	public static final float SPAWN_CHANCE = 0.001f;
 
 	/** Display name and text on the name tag. English, like a captain. */
 	public static final String NAME = "Basilisk";

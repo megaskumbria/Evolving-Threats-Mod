@@ -6,7 +6,7 @@ Code: phantom/PhantomBlindness.java (chance and duration),
      mixin/PhantomBlindnessMixin.java (mark on phantom),
      mixin/PhantomBlindnessMobMixin.java (roll on spawn, save, on bite).
 
-Who can apply blindness: about every fifth phantom.
+Who can apply blindness: about every tenth phantom.
 Roll is separate from weakness: one phantom may have both, only one, or neither.
 Night flock, spawn egg, and spawn command use this roll.
 A marked phantom stays marked after rejoining the world.
@@ -15,7 +15,7 @@ Chance does not grow with days (FIXED).
 
 WHAT HAPPENS
 --------------
-1. On spawn, 20% chance the phantom can apply blindness.
+1. On spawn, 10% chance the phantom can apply blindness.
    Other phantoms never apply blindness.
 2. A bite that dealt damage gives random blindness for 7–12 seconds.
    Screen darkens; the phantom is hard to see.
@@ -31,7 +31,7 @@ WHAT HAPPENS
 SETTINGS (PhantomBlindness.java)
 ---------------------------------
   ENABLED ...................... true — toggle blindness
-  SPAWN_CHANCE ................. 0.20 — share of phantoms that can (20%)
+  SPAWN_CHANCE ................. 0.10 — share of phantoms that can (10%)
   BLINDNESS_MIN_SECONDS ........ 7 — shortest blindness, seconds
   BLINDNESS_MAX_SECONDS ........ 12 — longest blindness, seconds
   Both 0 disables the effect. If min/max are swapped, the game still uses
@@ -41,8 +41,8 @@ SETTINGS (PhantomBlindness.java)
 TEST
 ----
 1. To test quickly, set SPAWN_CHANCE = 1.0 temporarily.
-   Every phantom applies blindness. Restore 0.20 after testing.
+   Every phantom applies blindness. Restore 0.10 after testing.
 2. Summon a phantom and let it bite without a shield. Blindness 7–12 seconds.
 3. Block with a shield. Blocked bite does not apply blindness.
-4. Set SPAWN_CHANCE = 0.20 and summon several phantoms.
-   Blindness on about every fifth. Weakness still about every third.
+4. Set SPAWN_CHANCE = 0.10 and summon several phantoms.
+   Blindness on about every tenth. Weakness still about every third.

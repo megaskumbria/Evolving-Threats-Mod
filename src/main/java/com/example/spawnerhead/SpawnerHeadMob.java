@@ -2,6 +2,7 @@ package com.example.spawnerhead;
 
 import com.example.advancement.ModAdvancements;
 import com.example.threat.ThreatScale;
+import com.example.threat.ThreatTable;
 
 import com.example.entity.RaidParticipantEntity;
 import com.example.entity.SpawnerHeadCarrierEntity;
@@ -47,17 +48,39 @@ public final class SpawnerHeadMob {
 	public static final boolean ENABLED = true;
 
 	/**
-	 * Chance (0.0–1.0) on day 100 that a zombie or skeleton spawn becomes a carrier (GROWING: 10× lower
-	 * at start, see ThreatTable.DANGEROUS_START_RATIO). 0.005 = 0.5%, one in two hundred.
-	 * Separate roll per zombie/skeleton. Wither skeletons use a different constant.
+	 * Chance (0.0-1.0) on day 100 that a zombie spawn becomes a carrier (GROWING: 10x lower
+	 * at the start of the curve, see ThreatTable.DANGEROUS_START_RATIO). 0.01 = 1%, one in a hundred.
+	 * None before ThreatTable.SPAWNER_HEAD_DAY (20). From that day the chance follows the world day
+	 * and the moon, same as other GROWING abilities. Raise this to see zombie carriers more often.
+	 * Skeletons and wither skeletons use their own constants below.
 	 */
-	public static final float CARRIER_SPAWN_CHANCE = 0.005f;
+	public static final float CARRIER_SPAWN_CHANCE = 0.01f;
 
 	/**
-	 * Chance (0.0–1.0) on day 100 for wither skeleton spawner head (GROWING). 0.005 = 0.5%.
-	 * Separate so you can tune Nether without changing Overworld. Command spawn skips the roll.
+	 * Chance (0.0-1.0) at the start of the curve that a skeleton or stray becomes a carrier.
+	 * 0.002 = 0.2%, one in five hundred, from day 0.
+	 * Grows toward SKELETON_CARRIER_SPAWN_CHANCE by day 100. Moon shifts it. No day gate.
 	 */
-	public static final float WITHER_CARRIER_SPAWN_CHANCE = 0.005f;
+	public static final float SKELETON_CARRIER_START_CHANCE = 0.002f;
+
+	/**
+	 * Chance (0.0-1.0) on day 100 that a skeleton or stray becomes a carrier.
+	 * 0.0125 = 1.25%, one in eighty. Raise this to see skeleton carriers more often.
+	 */
+	public static final float SKELETON_CARRIER_SPAWN_CHANCE = 0.0125f;
+
+	/**
+	 * Chance (0.0-1.0) at the start of the curve for wither skeleton spawner head.
+	 * 0.002 = 0.2%, one in five hundred, from day 0. No day gate.
+	 */
+	public static final float WITHER_CARRIER_START_CHANCE = 0.002f;
+
+	/**
+	 * Chance (0.0-1.0) on day 100 for wither skeleton spawner head (GROWING).
+	 * 0.0125 = 1.25%, one in eighty. Separate so you can tune Nether without changing Overworld.
+	 * Command spawn skips the roll.
+	 */
+	public static final float WITHER_CARRIER_SPAWN_CHANCE = 0.0125f;
 
 	/** Player hits needed to trigger a summon (2 = two landed hits). Same for all carriers. */
 	public static final int HITS_TO_SUMMON = 2;
@@ -92,7 +115,11 @@ public final class SpawnerHeadMob {
 		if (!ENABLED || !isEligibleType(mob) || !isEligibleSpecial(mob)) {
 			return false;
 		}
-		if (mob.getRandom().nextFloat() >= ThreatScale.dangerousChance(mob.level(), CARRIER_SPAWN_CHANCE)) {
+		// Zombies only: none before day 20. Skeletons grow from day 0.
+		if (mob instanceof Zombie && !ThreatScale.reached(mob.level(), ThreatTable.SPAWNER_HEAD_DAY)) {
+			return false;
+		}
+		if (mob.getRandom().nextFloat() >= carrierChance(mob)) {
 			return false;
 		}
 		if (!(mob instanceof SpawnerHeadCarrierEntity carrier)) {
@@ -123,7 +150,9 @@ public final class SpawnerHeadMob {
 		if (carrier.evolvingthreats$isSpawnerReinforcement()) {
 			return false;
 		}
-		if (mob.getRandom().nextFloat() >= ThreatScale.dangerousChance(mob.level(), WITHER_CARRIER_SPAWN_CHANCE)) {
+		// From day 0. Command spawn already set the carrier flag above and skips this roll.
+		if (mob.getRandom().nextFloat() >= ThreatScale.lerp(
+				mob.level(), WITHER_CARRIER_START_CHANCE, WITHER_CARRIER_SPAWN_CHANCE)) {
 			return false;
 		}
 		equipSpawner(mob, carrier);
@@ -260,6 +289,14 @@ public final class SpawnerHeadMob {
 	@SuppressWarnings("unchecked")
 	private static EntityType<? extends Mob> getSummonType(Mob mob) {
 		return (EntityType<? extends Mob>) mob.getType();
+	}
+
+	/** Current spawn chance for this mob: zombies keep the old curve, skeletons use their own start and end. */
+	private static float carrierChance(Mob mob) {
+		if (mob instanceof Skeleton || mob instanceof Stray) {
+			return ThreatScale.lerp(mob.level(), SKELETON_CARRIER_START_CHANCE, SKELETON_CARRIER_SPAWN_CHANCE);
+		}
+		return ThreatScale.dangerousChance(mob.level(), CARRIER_SPAWN_CHANCE);
 	}
 
 	private static boolean isEligibleType(Mob mob) {

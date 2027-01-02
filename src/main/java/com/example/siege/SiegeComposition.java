@@ -27,10 +27,9 @@ import java.util.List;
  * and does not change until dawn (stored at {@link SiegeData#shares}).
  *
  Two factions, they never mix in the same siege:
- Undead and creatures - zombies, skeletons, dehumidifiers, crypers, spiders, witches, phantoms.
- Illaghers - robbers, champions, summoners, destroyers.
- There are no drowned or slugs under siege.
- Extinguishers - only if someone in the world has already been to Hell ({@link #WITHER SKELETONS REQUIRE NETHER}).
+ Undead and creatures - zombies, skeletons, creepers, spiders, witches.
+ Illagers - pillagers, vindicators, evokers, ravagers.
+ There are no drowned, slimes, phantoms, or wither skeletons in a siege.
  *
  * How composition is selected:
  1 Faction. Illagers are possible with {@link ThreatTable#SIEGE ILLAGER DAY} of the day, chance {@link #ILLAGER SIEGE CHANCE}.
@@ -69,11 +68,22 @@ public final class SiegeComposition {
 	public static final float SHARE_FLOOR = 0.10f;
 
 	/**
-	 True: Exhauster skeletons in an accidental siege only after going to Hell.
-	 False - the humidifiers can fall out without Hell, like the rest of the undead.
-	 * The command /evolvingthreats siege start wither skeleton does not watch it: it is for verification.
+	 * false — wither skeletons never join a random siege, even after a Nether visit.
+	 * Kept so old world memory still compiles. Do not turn this on unless wither skeletons
+	 * are put back into the siege pool.
 	 */
 	public static final boolean WITHER_SKELETONS_REQUIRE_NETHER = true;
+
+	/**
+	 * false — phantoms never join a siege. Vanilla insomnia phantoms can still appear
+	 * if the player has not slept; they are not siege waves.
+	 */
+	public static final boolean PHANTOMS_IN_SIEGE = false;
+
+	/**
+	 * false — wither skeletons never join a siege.
+	 */
+	public static final boolean WITHER_SKELETONS_IN_SIEGE = false;
 
 	/**
 	 Achievement of the game "We need to get deeper": is issued when the player enters Hell.
@@ -116,11 +126,12 @@ public final class SiegeComposition {
 		//        fraction weight price max name for command /siege status
 		ZOMBIE(Faction.UNDEAD, 3.0f, 1, 0, "zombie"),
 		SKELETON(Faction.UNDEAD, 3.0f, 1, 0, "skeletons"),
-		// Weight like rare species. In a random composition only gets after Hell, see WITHER SKELETONS REQUIRE NETHER.
+		// Kept in the list so old saved siege shares keep the same slots. Not picked while WITHER_SKELETONS_IN_SIEGE is false.
 		WITHER_SKELETON(Faction.UNDEAD, 1.0f, 1, 0, "dryer"),
 		CREEPER(Faction.UNDEAD, 2.0f, 1, 0, "crypers"),
 		SPIDER(Faction.UNDEAD, 2.0f, 1, 0, "spiders"),
 		WITCH(Faction.UNDEAD, 1.5f, 1, 6, "witches"),
+		// Kept for the same reason. Not picked while PHANTOMS_IN_SIEGE is false.
 		PHANTOM(Faction.UNDEAD, 1.0f, 1, 0, "phantom"),
 		PILLAGER(Faction.ILLAGER, 3.0f, 1, 0, "robber"),
 		VINDICATOR(Faction.ILLAGER, 3.0f, 1, 0, "champion"),
@@ -240,8 +251,7 @@ public final class SiegeComposition {
 			if (kind.faction != faction) {
 				continue;
 			}
-			// Without going to Hell, the savages simply do not participate in the choice. The rest are in place.
-			if (kind == Kind.WITHER_SKELETON && !witherSkeletonsAllowed) {
+			if (!allowedInSiege(kind, witherSkeletonsAllowed)) {
 				continue;
 			}
 			pool.add(kind);
@@ -299,13 +309,28 @@ public final class SiegeComposition {
 		return pool.get(pool.size() - 1);
 	}
 
+	/** True if this kind may be chosen for a siege. Phantoms and wither skeletons are out. */
+	public static boolean allowedInSiege(Kind kind, boolean witherSkeletonsAllowed) {
+		if (kind == Kind.PHANTOM) {
+			return PHANTOMS_IN_SIEGE;
+		}
+		if (kind == Kind.WITHER_SKELETON) {
+			return WITHER_SKELETONS_IN_SIEGE && witherSkeletonsAllowed;
+		}
+		return true;
+	}
+
 	/*The composition is preserved and fits the current list of species (otherwise it must be selected again). */
 	public static boolean isValid(float[] shares) {
 		if (shares == null || shares.length != Kind.values().length) {
 			return false;
 		}
 		float sum = 0.0f;
-		for (float share : shares) {
+		for (Kind kind : Kind.values()) {
+			float share = shares[kind.ordinal()];
+			if (share > 0.0f && !allowedInSiege(kind, true)) {
+				return false;
+			}
 			sum += share;
 		}
 		return sum > 0.0f;

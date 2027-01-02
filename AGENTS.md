@@ -76,6 +76,7 @@ Paths in the table are under `src/main/java/com/example/`.
 | Spiky | `spiky/Spiky.java` | `mobs/common/spiky.txt` |
 | Mirror | `mirror/Mirror.java` | `mobs/common/mirror.txt` |
 | Revive downed players | `revive/PlayerRevive.java` | `mobs/common/revive.txt` |
+| Hostile mobs ignore stray hits from each other | `infight/MobInfighting.java` | `mobs/common/hostile-infighting.txt` |
 
 ### Skeletons
 
@@ -86,6 +87,7 @@ Paths in the table are under `src/main/java/com/example/`.
 | Harmful arrow | `skeleton/HarmfulArrowSkeleton.java` | `mobs/skeletons/harmful-arrow.txt` |
 | Random effect arrows | `skeleton/RandomArrowSkeleton.java` | `mobs/skeletons/random-arrows.txt` |
 | Sniper | `skeleton/SniperSkeleton.java` | `mobs/skeletons/sniper.txt` |
+| Corrosion arrows | `skeleton/CorrosionArrowSkeleton.java` | `mobs/skeletons/corrosion-arrow.txt` |
 | Disarm arrow | `skeleton/SkeletonDisarm.java` | `mobs/skeletons/disarm-arrow.txt` |
 | Tactician (“700 IQ”) | `skeleton/TacticianSkeleton.java` | `mobs/skeletons/tactician.txt` |
 | Dispenser head barrage | `RandomDispenserSkull.java` | no note; see `entity/ai/DispenserBarrageGoal.java` |

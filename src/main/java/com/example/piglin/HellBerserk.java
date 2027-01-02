@@ -49,11 +49,12 @@ public class HellBerserk extends PiglinBrute {
 
 	/**
 	 * Chance (0.0–1.0) that a natural Nether monster is this berserk instead.
-	 * 0.02 = 2%, about one in fifty. FIXED: the same from the first day, the threat scale does not raise it.
+	 * 0.01 = 1%, one in a hundred. Raise this to see berserks more often.
+	 * FIXED: the same from the first day, the threat scale does not raise it.
 	 * Rolled after the floating netherite tool (5%). If the spot is too low for him, the original mob stays.
 	 * /etberserk ignores this chance. 0 = he never appears on his own.
 	 */
-	public static final float NATURAL_SPAWN_CHANCE = 0.02f;
+	public static final float NATURAL_SPAWN_CHANCE = 0.01f;
 
 	/** Health. 80 = 40 hearts. A normal brute in this mod has 60. */
 	public static final double MAX_HEALTH = 80.0;

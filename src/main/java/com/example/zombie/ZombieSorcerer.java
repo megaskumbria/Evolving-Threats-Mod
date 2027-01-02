@@ -44,12 +44,13 @@ public final class ZombieSorcerer {
 	public static final boolean ENABLED = true;
 
 	/**
-	 * Chance (0.0–1.0) that a normal zombie becomes a sorcerer. 0.001 = 0.1%, one in a thousand.
-	 * FIXED from day 40 (ThreatTable.SORCERER_DAY); does not grow with threat scale.
+	 * Chance (0.0–1.0) that a normal zombie becomes a sorcerer. 0.002 = 0.2%, one in five hundred.
+	 * FIXED from day 20 (ThreatTable.SORCERER_DAY); does not grow with threat scale.
+	 * Raise this to see sorcerers more often. 0.001 = 0.1%, one in a thousand.
 	 * Drowned, husk, zombie villager, baby, overseer, and raid skip this roll.
 	 * Command spawn skips the roll. 0 = command only.
 	 */
-	public static final float SPAWN_CHANCE = 0.001f;
+	public static final float SPAWN_CHANCE = 0.002f;
 
 	/**
 	 * Health. 80 = 40 hearts. Normal mod zombies roll 20–40;

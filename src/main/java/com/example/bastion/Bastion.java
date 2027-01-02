@@ -36,7 +36,7 @@ public final class Bastion {
 	 * Chance (0.0–1.0) that an ordinary zombie or skeleton will become a Bastion when it appears.
 	 * 0.002 = 0.2%, like the supervisor and the captain. Throws separately for zombies and for the skeleton.
 	 * The team skip this roll. Spauner throws. Summoned backup and /summon — no.
-	 * The number is taken the same as that of other rare mobs from the 60th day: enter your percentage here and enter it.
+	 * None before ThreatTable.BASTION_DAY (20). From that day the chance stays this number.
 	 */
 	public static final float SPAWN_CHANCE = 0.002f;
 

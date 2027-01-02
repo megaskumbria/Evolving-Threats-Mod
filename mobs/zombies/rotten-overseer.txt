@@ -8,6 +8,7 @@ Code: ZombieOverseer.java — settings are in the "SETTINGS" block.
 HOW TO ENCOUNTER IT
 -------------
 - Chance on natural zombie spawn (SPAWN_CHANCE, default 0.2%).
+- None before day 40 (ThreatTable.OVERSEER_DAY). From that day the chance does not grow.
 - Not a drowned and not a zombified piglin.
 - On spawn it can immediately "lock on" to the nearest player within ~128 blocks.
 

@@ -14,7 +14,7 @@ Test: /etberserk or /evolvingthreats spawn berserk. Spawns 6 blocks in front of 
 
 WHAT HAPPENS
 --------------
-1. About 2 of every 100 Nether hostile spawns are a Hell Berserk, after the floating netherite tool has had its roll.
+1. About 1 of every 100 Nether hostile spawns is a Hell Berserk, after the floating netherite tool has had its roll.
    No name floats over his head. He does not drop a name tag.
    The chance is the same from the first day. 0 turns natural spawns off. The test command ignores the chance.
 2. He has 80 health (40 hearts). Fire and lava do not hurt him.
@@ -39,7 +39,7 @@ The axes are real items, drawn on the hands.
 
 SETTINGS (HellBerserk.java)
 ----------------------------
-NATURAL_SPAWN_CHANCE — 0.02 = 2%, about one in fifty. 0 = never on his own. 0.04 = one in twenty-five.
+NATURAL_SPAWN_CHANCE — 0.01 = 1%, one in a hundred. 0 = never on his own. 0.02 = one in fifty.
 MAX_HEALTH — 80 = 40 hearts.
 ATTACK_DAMAGE — 7 from the body, before the axe. The netherite axe adds its own damage.
 MOVE_SPEED — 0.35 before rage. Same as a brute.

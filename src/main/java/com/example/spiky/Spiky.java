@@ -54,7 +54,7 @@ public final class Spiky {
 	/**
 	 * Chance (0.0–1.0) that a normal zombie or skeleton becomes Spiky on spawn.
 	 * 0.002 = 0.2%. Separate roll for zombie and skeleton.
-	 * No chance before ThreatTable.SPIKY_DAY (40). From that day chance is fixed; moon does not change it.
+	 * No chance before ThreatTable.SPIKY_DAY (20). From that day chance is fixed; moon does not change it.
 	 * Command skips roll. Spawner rolls. Summoned reinforcements and /summon — no.
 	 */
 	public static final float SPAWN_CHANCE = 0.002f;

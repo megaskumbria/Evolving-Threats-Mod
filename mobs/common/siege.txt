@@ -17,25 +17,20 @@ Once every 10–15 game days (by chance) comes the night of the siege: until daw
 only mobs of the same faction wander, go in waves from afar and hunt the player wherever he is.
 
 Two fractions, in one siege there is only one, they do not mix:
-  • UNDEAD and CREATURES: zombies (all species), skeletons (all species), desiccants, creepers,
-    spiders (and cavemen), witches, phantoms.
-    There are no drowned people or slugs under siege.
+  • UNDEAD and CREATURES: zombies (all species), skeletons (all species), creepers,
+    spiders (and cave spiders), witches.
+    There are no drowned, slimes, phantoms, or wither skeletons in a siege.
   • ILLAGERS: robbers, champions, callers, ruiners.
 Illager siege is possible from the 40th day of the scale (ThreatTable.SIEGE_ILLAGER_DAY), 25% chance
 (SiegeComposition.ILLAGER_SIEGE_CHANCE) Until the 40th day, all sieges are made of undead and critters.
 
-Dryers (skeletons-dryers) fall into a random composition only if someone in this world
-i've already been to Hell. One visit of any player is enough: the world remembers it and does not forget it.
-While no one has been to Hell, other types of undead and creatures are chosen instead of dryers.
-Check at the time of warning. Go to Hell after it — this siege will not receive desiccants,
-the next one will.
-The old campaign also counts: the game has an achievement for entering Hell.
-Disable check: SiegeComposition.WITHER_SKELETONS_REQUIRE_NETHER = false.
-The siege start wither_skeleton command does not check so that the view can be viewed in advance.
+Phantoms and wither skeletons do not join a siege, even after a Nether visit.
+Vanilla phantoms can still appear on a siege night if the player has not slept.
+They are not part of the siege waves.
 
 The composition is selected once when the warning begins, and lasts until dawn:
   1. How many species: one (15%), two (50%) or three (35%).
-  2. Which species are from the faction: by chance, each species has its own weight (more often zombies and skeletons, less often phantoms).
+  2. Which species are from the faction: by chance, each species has its own weight (zombies and skeletons more often than witches).
   3. The shares of the selected species are random, in the amount of 100%. For example: 90% of crippers and 10% of zombies;
      45% spiders, 35% cripplers, 20% skeletons; 100% zombies.
 The composition is visible in /evolvingthreats siege status.
@@ -66,9 +61,9 @@ Portals
 WHAT MOBS
 ----------
 • Vanilla night spawn: any monster is replaced with a mob from the siege, in the same proportions.
-  So an ordinary spawn does not dilute the siege by strangers. Cadavra, Wanderers, Swamp & Desert Skeletons
-  are picked by biome. Phantoms from vanilla night spawn (if the player has not slept) are untouched;
-  in the siege, they go as a mob of the composition only if there are phantoms in it.
+  So an ordinary spawn does not dilute the siege by strangers. Husks, strays, bogged and parched
+  are picked by biome. Phantoms from vanilla night spawn (if the player has not slept) are untouched
+  and are not siege mobs.
 • Mobs from the squad, which appeared themselves from the warning until dawn, also go to the player.
 • Go with a separate goal: the game itself forgets the player if he is not visible from afar, and rubs the way by wandering.
   Phantoms are guided only by the target (they fly to it themselves), the rest are also segments of the path.
@@ -106,9 +101,9 @@ Commands (cheats / OP):
   /evolvingthreats siege warn|start undead   — the same, but always undead and creatures
   /evolvingthreats siege warn|start illagers — the same, but necessarily illagers (day 40 is not checked)
   /evolvingthreats siege start is a 100% siege from one species to test it separately.
-    Species: zombie, skeleton, wither_skeleton, creeper, spider, witch, phantom,
+    Species: zombie, skeleton, creeper, spider, witch,
           pillager, vindicator, evoker, ravager.
-    wither_skeleton doesn't check if someone has been to Hell.
+    Phantoms and wither skeletons cannot be chosen.
     warn <kind> — same, but warning first (night in 2 minutes).
     Witches, Summoners and Ruiners have a limit (6 / 3 / 3). When it's full,
     the remaining wave mobs are replaced with a zombie or a champion.
@@ -131,8 +126,8 @@ SiegeNight.java:
                                  The language is taken from the player's game settings (ru_… — Russian, the rest is English).
 SiegeComposition.java:
   Illager_SIEGE_CHANCE ........... chance of Illager siege (0.25 = 25%)
-  WITHER_SKELETONS_REQUIRE_netter  true — dryers in a random siege only after Hell.
-                                   false — dryers can fall out without Hell.
+  PHANTOMS_IN_SIEGE .............. false — phantoms are not in sieges
+  WITHER_SKELETONS_IN_SIEGE ...... false — wither skeletons are not in sieges
   ONE_KIND_CHANCE, TWO_KINDS_CHANCE  chance of one and two species (otherwise three)
   SHARE_FLOOR .................... how even the shares are (0 = completely random)
   Kind (list of species at the top) ..... weight (how often the species drops out), price in the wave and max for each species.

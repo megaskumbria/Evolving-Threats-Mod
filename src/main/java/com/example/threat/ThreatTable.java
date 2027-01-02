@@ -39,10 +39,17 @@ public final class ThreatTable {
 	public static final int HOSTILE_SPAWN_CAP_DAY = 40;
 
 	/** Zombie sorcerer. */
-	public static final int SORCERER_DAY = 40;
+	public static final int SORCERER_DAY = 20;
 
 	/** Zombie Excalibur: sword with Sharpness 20. Chance in {@code ZombieExcalibur}, does not grow by day. */
-	public static final int EXCALIBUR_DAY = 40;
+	public static final int EXCALIBUR_DAY = 20;
+
+	/**
+	 * Spawner on a zombie's head only. Skeletons and wither skeletons can have one from day 0.
+	 * Before this day no zombie carriers appear. From this day the zombie chance grows
+	 * (see {@code SpawnerHeadMob.CARRIER_SPAWN_CHANCE}).
+	 */
+	public static final int SPAWNER_HEAD_DAY = 20;
 
 	/**
 	 * Magnet creeper: pulls the player in once it notices them.
@@ -54,7 +61,7 @@ public final class ThreatTable {
 	 * Super-fast creeper: twice the speed, long chase, half-second fuse.
 	 * Chance in {@code FastCreeper}, does not grow by day. None before this day.
 	 */
-	public static final int FAST_CREEPER_DAY = 40;
+	public static final int FAST_CREEPER_DAY = 60;
 
 	/**
 	 * Feint creeper: walks like a normal creeper, then sprints once the player is 6–7 blocks away.
@@ -66,19 +73,25 @@ public final class ThreatTable {
 	 * Spiky: normal zombie or skeleton, one armor piece deals 7–8 hearts through armor.
 	 * Chance in {@code Spiky}, does not grow by day.
 	 */
-	public static final int SPIKY_DAY = 40;
+	public static final int SPIKY_DAY = 20;
 
 	/** Rotten overseer. */
-	public static final int OVERSEER_DAY = 60;
+	public static final int OVERSEER_DAY = 40;
 
-	/** Skeleton captain with escort. */
-	public static final int SKELETON_CAPTAIN_DAY = 60;
+	/** Skeleton captain with escort. Chance in {@code SkeletonCaptain}, does not grow by day. */
+	public static final int SKELETON_CAPTAIN_DAY = 40;
+
+	/**
+	 * Day when the second threat phase advancement is granted and the HUD skull changes
+	 * to the red-eye icon. Kept at 60 even though the captain now appears from day 40.
+	 */
+	public static final int PHASE_TWO_DAY = 60;
 
 	/** Bastion: normal zombie or skeleton with high health pool. Chance in {@code Bastion}, FIXED by day. */
-	public static final int BASTION_DAY = 60;
+	public static final int BASTION_DAY = 20;
 
 	/** Raid anchor: from this day it can spawn naturally (chance and cooldown in RaidAnchorNatural). */
-	public static final int RAID_ANCHOR_DAY = 80;
+	public static final int RAID_ANCHOR_DAY = 40;
 
 	/** Basilisk skeleton. */
 	public static final int BASILISK_DAY = 80;
@@ -170,9 +183,9 @@ public final class ThreatTable {
 	/**
 	 * Day when each skull icon appears right of the bar (4 values, ascending):
 	 * 0 — sleeping zombie, then helmet zombie, red-eye skull, crowned skull.
-	 * Defaults tie to milestones: first siege, captain and overseer, basilisk and anchor.
+	 * Defaults tie to milestones: first siege, day 60, basilisk. Captain spawn uses SKELETON_CAPTAIN_DAY.
 	 */
-	public static final int[] STAGE_ICON_FROM_DAY = { 0, SIEGE_FIRST_DAY, SKELETON_CAPTAIN_DAY, BASILISK_DAY };
+	public static final int[] STAGE_ICON_FROM_DAY = { 0, SIEGE_FIRST_DAY, PHASE_TWO_DAY, BASILISK_DAY };
 
 	private ThreatTable() {
 	}

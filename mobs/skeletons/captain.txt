@@ -72,7 +72,8 @@
 SETTINGS (SkeletonCaptain.java)
 --------------------------------
   ENABLED ...................... true
-  SPAWN_CHANCE ................. 0.002 — шанс у обычного скелета (0.2%)
+  SPAWN_CHANCE ................. 0.002 — шанс у обычного скелета (0.2%, один из пятисот)
+  День ....................... ThreatTable.SKELETON_CAPTAIN_DAY = 40. До этого дня капитанов нет. Шанс не растёт
   HELPER_COUNT ................. 2
   CAPTAIN_NAME ................. Captain of the Skeletons
   ARMOR_ENCHANT_CHANCE ......... 0.45 — шанс чар на каждый кусок брони

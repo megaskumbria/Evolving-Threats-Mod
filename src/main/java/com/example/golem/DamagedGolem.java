@@ -166,6 +166,17 @@ public class DamagedGolem extends IronGolem implements Enemy {
 	 He's not a target here. The usual village golem still makes them angry.
 	 * The player injured by the goal does not cease to beat.
 	 */
+	/**
+	 * Iron golems never despawn in vanilla, and this mob is built on an iron golem.
+	 * true = it disappears far from players like other monsters, so golems do not pile up.
+	 * false = every golem stays forever; you will meet more of them each night.
+	 * A golem with a name tag still stays (vanilla rule).
+	 */
+	@Override
+	public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+		return true;
+	}
+
 	@Override
 	public boolean canBeSeenAsEnemy() {
 		return false;

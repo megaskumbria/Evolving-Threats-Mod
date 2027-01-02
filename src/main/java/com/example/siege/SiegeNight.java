@@ -361,7 +361,9 @@ public final class SiegeNight {
 		data.nightStartClock = nightStart;
 		data.endClock = end;
 		// Debug command can force one mob type at 100%. Otherwise random composition (faction by day or command).
-		data.shares = forcedKind != null
+		boolean kindAllowed = forcedKind != null
+				&& SiegeComposition.allowedInSiege(forcedKind, SiegeComposition.witherSkeletonsAllowed(level));
+		data.shares = kindAllowed
 				? SiegeComposition.only(forcedKind)
 				: SiegeComposition.roll(level.getRandom(), SiegeComposition.illagersAllowed(level),
 						SiegeComposition.witherSkeletonsAllowed(level), forced);
@@ -567,11 +569,7 @@ public final class SiegeNight {
 		String mobs = data.phase == SiegeData.PHASE_IDLE
 				? ""
 				: "; roster: " + SiegeComposition.describe(SiegeComposition.current(level));
-		// If nobody has visited the Nether yet, explain why wither skeletons are absent from random rosters.
-		String wither = SiegeComposition.witherSkeletonsAllowed(level)
-				? ""
-				: "; wither skeletons: after a Nether visit";
-		return "Siege: " + phase + "; today day " + today + "; next: " + next + mobs + wither
+		return "Siege: " + phase + "; today day " + today + "; next: " + next + mobs
 				+ (ENABLED ? "" : " [DISABLED, ENABLED = false]");
 	}
 

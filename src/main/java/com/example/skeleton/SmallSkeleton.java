@@ -20,10 +20,10 @@ public final class SmallSkeleton {
 	public static final boolean ENABLED = true;
 
 	/**
-	 * Chance (0.0–1.0) that a normal skeleton or stray spawns small.
-	 * 0.10 = 10%. 0 = none.
+	 * Chance (0.0-1.0) that a normal skeleton or stray spawns small.
+	 * 0.05 = 5%, one in twenty. Raise this to see small skeletons more often. 0 = none.
 	 */
-	public static final float SPAWN_CHANCE = 0.10f;
+	public static final float SPAWN_CHANCE = 0.05f;
 
 	/**
 	 * Scale: 1.0 = normal skeleton, 0.5 = half height (like a baby mob).

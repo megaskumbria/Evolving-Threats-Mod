@@ -86,7 +86,7 @@ import java.util.UUID;
  *
  * <p>Phase days are not copied here. They follow the skull on the threat bar
  * and the full bar: day {@link ThreatTable#SIEGE_FIRST_DAY} (25),
- * day {@link ThreatTable#SKELETON_CAPTAIN_DAY} (60),
+ * day {@link ThreatTable#PHASE_TWO_DAY} (60),
  * day {@link ThreatTable#BASILISK_DAY} (80),
  * then {@link ThreatScale#DAYS_TO_MAX} (100). Change those and these move with them.
  * {@code /evolvingthreats day set} grants every phase the new day has reached.
@@ -926,7 +926,7 @@ public final class ModAdvancements {
 		if (ThreatScale.reached(overworld, ThreatTable.SIEGE_FIRST_DAY)) {
 			grant(player, PHASE_1);
 		}
-		if (ThreatScale.reached(overworld, ThreatTable.SKELETON_CAPTAIN_DAY)) {
+		if (ThreatScale.reached(overworld, ThreatTable.PHASE_TWO_DAY)) {
 			grant(player, PHASE_2);
 		}
 		if (ThreatScale.reached(overworld, ThreatTable.BASILISK_DAY)) {

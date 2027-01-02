@@ -47,8 +47,8 @@ Anchor appears ~8 blocks in front of you; servants around.
 NATURAL APPEARANCE
 ----------------------
 Code: raid/RaidAnchorNatural.java (settings at the top), raid/RaidAnchorData.java (world memory).
-  From which day ........... 80th (ThreatTable.RAID_ANCHOR_DAY)
-  The chance of................. 0.1% for each zombie (SPAWN_CHANCE) that appears does not increase from day to day
+  From which day ........... 40th (ThreatTable.RAID_ANCHOR_DAY)
+  The chance of................. 0.125% (1 in 800) for each zombie (SPAWN_CHANCE) that appears does not increase from day to day
   Where and when ............ the upper world, the night, under the open sky, an ordinary zombie (not a child),
                            only natural spawn; not on the night of the siege
   Pause .................. no more than one anchor per world in 5 game days (MIN_days_BETWEEN)

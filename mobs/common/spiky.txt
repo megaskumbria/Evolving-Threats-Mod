@@ -32,8 +32,8 @@ HOW IT ACTS
 4. Vanilla Thorns from its armor are not added: otherwise hit would stack twice.
 5. If you take that armor and wear it, it pokes weakly like normal Thorns.
 6. Name does not prevent despawn by itself.
-7. Chance 0.2% from day 40. FIXED: moon and later days do not change it.
-   None before day 40.
+7. Chance 0.2% from day 20. FIXED: moon and later days do not change it.
+   None before day 20.
 
 
 WHO IS EXCLUDED
@@ -62,4 +62,4 @@ Spiky.java:
   HEARTS_MAX ....... 8 — more hearts per stab
   THORNS_LEVEL ..... 3 — text on piece. 0 = no enchant text, still stabs
 ThreatTable.java:
-  SPIKY_DAY ........ 40 — first day for natural spawn
+  SPIKY_DAY ........ 20 — first day for natural spawn

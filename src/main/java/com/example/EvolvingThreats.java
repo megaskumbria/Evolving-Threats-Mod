@@ -9,6 +9,7 @@ import com.example.illager.IllagerPatrolEvents;
 import com.example.item.ModItems;
 import com.example.raid.RaidAnchorEvents;
 import com.example.revive.ReviveEvents;
+import com.example.skeleton.CorrosionArrowSkeleton;
 import com.example.siege.SiegeEvents;
 import com.example.sleep.SleepShelterEvents;
 import com.example.threat.ThreatEvents;
@@ -39,6 +40,7 @@ public class EvolvingThreats implements ModInitializer {
 
 		LOGGER.info("Hello Fabric world!");
 		ModItems.register();
+		CorrosionArrowSkeleton.register();
 		FloatingTool.register();
 		DamagedGolem.register();
 		WhiteEyes.register();

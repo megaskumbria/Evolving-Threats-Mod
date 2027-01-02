@@ -38,7 +38,7 @@ WHAT HAPPENS
    They do not turn into zombified piglins. They do not pick gold up off the ground.
    They attack a player who is wearing gold.
 6. 1 or 2 hell berserks. No armor. Netherite axe, rage, and wall-breaking are the same as in the Nether.
-   The 2% Nether spawn is unchanged. These are extra, called with the band.
+   The 1% Nether spawn is unchanged. These are extra, called with the band.
 7. 1 or 2 adult hoglins. They do not become zoglins. They walk to the same point and attack the player.
    Piglins do not hunt them or ride them. Berserks do not take them as a target.
    A hit inside the band does no damage. Warped fungus still makes a hoglin retreat.

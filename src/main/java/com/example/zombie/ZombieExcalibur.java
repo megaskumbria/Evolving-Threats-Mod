@@ -52,14 +52,14 @@ public final class ZombieExcalibur {
 	public static final boolean ENABLED = true;
 
 	/**
-	 Chance (0.0-1.0) that a common zombie will be Excalibur. 0.01 = 1%.
-	 FIXED: From day 40 (ThreatTable.EXCALIBUR_DAY), the threat scale and the moon are not affected.
-	 * There are none until this day. Excalibur is not going anywhere.
-	 This is the starting number, it is easy to twist. 0.002 = 0.2%, like an overseer. 0 = commands only.
+	 Chance (0.0-1.0) that a common zombie will be Excalibur. 0.002 = 0.2%, one in five hundred.
+	 FIXED: From day 20 (ThreatTable.EXCALIBUR_DAY), the threat scale and the moon are not affected.
+	 * There are none until this day. An Excalibur that is already alive stays.
+	 Raise this to see Excalibur more often. 0.01 = 1%. 0 = commands only.
 	 Drowned, husk, zombie villager, cub, overseer and raid skip this roll.
 	 Commands ignore day and spawn chance.
 	 */
-	public static final float SPAWN_CHANCE = 0.01f;
+	public static final float SPAWN_CHANCE = 0.002f;
 
 	/**
 	 Sword sharpness level. 20. At the enchantment table is the ceiling V (5), here deliberately higher.
