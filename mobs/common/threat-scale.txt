@@ -50,6 +50,8 @@ Phases: 0 full moon, 4 new moon (same as HUD icons: moon_0 … moon_7).
 WHAT TURNS ON FROM WHICH DAY
 ----------------------------
   Day 20 ... zombie spawner on head (GROWING, 1% at day 100, moon shifts it);
+             corrosion-arrow skeleton (GROWING, 1 in 200 on day 20, 1 in 80 at day 100, moon shifts it);
+             explosive-arrow skeleton (GROWING, 1 in 200 on day 20, 1 in 80 at day 100, moon shifts it);
              skeleton and wither skeleton spawners already grow from day 0;
              Excalibur zombie (Sharpness 20 sword, 0.2% chance);
              zombie sorcerer (0.2% chance);
@@ -126,7 +128,8 @@ See mobs/piglins/nether-band.txt.
 Mirror: 0.3% from day 0, moon ignored. See mirror.txt.
 Random-arrow skeleton: 1% from day 0, moon ignored. See mobs/skeletons/random-arrows.txt.
 Sniper skeleton: 1 in 500 from day 0, moon ignored. See mobs/skeletons/sniper.txt.
-Corrosion-arrow skeleton: 1 in 200 from day 0, moon ignored. See mobs/skeletons/corrosion-arrow.txt.
+Corrosion-arrow skeleton: none before day 20, then 1 in 200 growing to 1 in 80 at day 100. Moon shifts it. See mobs/skeletons/corrosion-arrow.txt.
+Explosive-arrow skeleton: none before day 20, then 1 in 200 growing to 1 in 80 at day 100. Moon shifts it. See mobs/skeletons/explosive-arrow.txt.
 Sight range: mobs that noticed the player only within 16 blocks now notice at 32. Does not grow with days.
 See sight-range.txt.
 Far-sight zombie: every 30 seconds an ordinary zombie rolls 5% to notice the player from 112 blocks. From day 0, moon ignored.
@@ -135,6 +138,12 @@ Glass sight: every 30 seconds a zombie, skeleton, creeper, or spider rolls 5% to
 See mobs/common/glass-sight.txt.
 Enderman stare: looking an enderman in the eyes through glass angers him. From day 0, moon ignored.
 See mobs/endermen/glass-stare.txt.
+Enderman scare: every 30 seconds a nearby enderman rolls 2% to blink beside the player and blind them for 5 seconds. From day 0, moon ignored.
+See mobs/endermen/scare-blindness.txt.
+Fast-fireball ghast: 5% of ghasts, fireball 4 times faster. From day 0, moon ignored.
+See mobs/ghasts/fast-fireball.txt.
+Nether silverfish: 0.2% of netherrack hides one. From day 0, moon ignored.
+See mobs/silverfish/nether-silverfish.txt.
 Sleep: the chance a bed fails to skip the night is fixed from the first night. It follows the weakest path to the bed, not the day. See mobs/common/sleep.txt.
 Cave spider poison can kill from day 0, no chance roll. Witch and slime poison stops at half a heart.
 See mobs/spiders/cave-poison.txt.

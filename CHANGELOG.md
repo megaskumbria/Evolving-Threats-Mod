@@ -1,4 +1,4 @@
-1.3.8 for Minecraft 26.4.1
+1.4.8 for Minecraft 26.4.1
 
 
 

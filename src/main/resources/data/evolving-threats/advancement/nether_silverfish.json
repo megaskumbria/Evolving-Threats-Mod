@@ -1,0 +1,33 @@
+{
+  "parent": "evolving-threats:nether_band",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherrack"
+    },
+    "title": {
+      "translate": "advancements.evolving-threats.nether_silverfish.title"
+    },
+    "description": {
+      "translate": "advancements.evolving-threats.nether_silverfish.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 40,
+    "loot": [
+      "evolving-threats:advancement/nether_silverfish"
+    ]
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

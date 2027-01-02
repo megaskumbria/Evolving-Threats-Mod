@@ -373,7 +373,7 @@ public final class NetherBand {
 			return 0;
 		}
 		RandomSource random = level.getRandom();
-		List<EntityType<? extends Mob>> members = rollMembers(random, withers);
+		List<EntityType<? extends Mob>> members = rollMembers(level, random, withers);
 		int spawned = 0;
 		boolean centerUsed = false;
 		for (EntityType<? extends Mob> type : members) {
@@ -398,7 +398,7 @@ public final class NetherBand {
 		return spawned;
 	}
 
-	private static List<EntityType<? extends Mob>> rollMembers(RandomSource random, boolean withers) {
+	private static List<EntityType<? extends Mob>> rollMembers(ServerLevel level, RandomSource random, boolean withers) {
 		List<EntityType<? extends Mob>> members = new ArrayList<>();
 		if (withers) {
 			for (int i = 0; i < WITHER_SKELETON_COUNT; i++) {
@@ -413,8 +413,10 @@ public final class NetherBand {
 			members.add(net.minecraft.world.entity.EntityTypes.PIGLIN);
 		}
 		for (int i = 0; i < berserks; i++) {
-			if (HellBerserk.TYPE != null) {
+			if (HellBerserk.TYPE != null && com.example.extended.ExtendedFeatures.enabled(level)) {
 				members.add(HellBerserk.TYPE);
+			} else {
+				members.add(net.minecraft.world.entity.EntityTypes.PIGLIN_BRUTE);
 			}
 		}
 		for (int i = 0; i < hoglins; i++) {

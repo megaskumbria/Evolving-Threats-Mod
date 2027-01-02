@@ -56,6 +56,7 @@ Paths in the table are under `src/main/java/com/example/`.
 |--------|------------|-------------|
 | Threat scale (day 0–100, moon, growing chances) | `threat/ThreatScale.java`, `threat/ThreatTable.java`, `ThreatData`/`ThreatEvents` | `mobs/common/threat-scale.txt`, `mobs.txt`, `idea.txt` |
 | Threat HUD | `src/client/.../ThreatHud.java`, `tools/prepare_threat_textures.py`, `art/threat_hud/` | — |
+| Extended features world switch | `extended/ExtendedFeatures.java` | `mobs/common/extended-features.txt` |
 | Advancements tab | `advancement/ModAdvancements.java` | icons and rewards in `data/evolving-threats/advancement`, item rewards in `data/evolving-threats/loot_table/advancement`, names in lang. Parents in the JSON are the tree only; do not put the mob's name in the title |
 | Random weapons / dual wield | `RandomWeapons.java` | `mobs/common/dual-wield.txt` |
 | Random / dyed leather armor | `RandomArmor.java` | `mobs/common/dyed-leather-armor.txt` |
@@ -88,6 +89,7 @@ Paths in the table are under `src/main/java/com/example/`.
 | Random effect arrows | `skeleton/RandomArrowSkeleton.java` | `mobs/skeletons/random-arrows.txt` |
 | Sniper | `skeleton/SniperSkeleton.java` | `mobs/skeletons/sniper.txt` |
 | Corrosion arrows | `skeleton/CorrosionArrowSkeleton.java` | `mobs/skeletons/corrosion-arrow.txt` |
+| Explosive arrows | `skeleton/ExplosiveArrowSkeleton.java` | `mobs/skeletons/explosive-arrow.txt` |
 | Disarm arrow | `skeleton/SkeletonDisarm.java` | `mobs/skeletons/disarm-arrow.txt` |
 | Tactician (“700 IQ”) | `skeleton/TacticianSkeleton.java` | `mobs/skeletons/tactician.txt` |
 | Dispenser head barrage | `RandomDispenserSkull.java` | no note; see `entity/ai/DispenserBarrageGoal.java` |
@@ -159,6 +161,9 @@ Paths in the table are under `src/main/java/com/example/`.
 | Enderman swap | `enderman/EndermanSwap.java` | `mobs/endermen/swap-places.txt` |
 | Enderman moves blocks | `enderman/EndermanBlocks.java` | `mobs/endermen/moves-blocks.txt` |
 | Enderman stare through glass | `enderman/EndermanGlassStare.java` | `mobs/endermen/glass-stare.txt` |
+| Enderman scare jump and blindness | `enderman/EndermanScare.java` | `mobs/endermen/scare-blindness.txt` |
+| Fast-fireball ghast | `ghast/FastGhast.java` | `mobs/ghasts/fast-fireball.txt` |
+| Nether silverfish | `silverfish/NetherSilverfish.java` | `mobs/silverfish/nether-silverfish.txt` |
 | Shulker shots and teleport | `shulker/ShulkerThreats.java` | `mobs/shulkers/shots-and-teleport.txt` |
 | Shulker closed shell | `shulker/ShulkerShellDurability.java` | `mobs/shulkers/closed-shell.txt` |
 | Piglin brute health | `piglin/PiglinBruteHealth.java` | `mobs/piglins/health.txt` |

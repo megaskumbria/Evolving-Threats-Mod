@@ -1,0 +1,49 @@
+NETHER SILVERFISH
+=================
+
+Type: new mob. Same model as a silverfish, dark red, a bit bigger.
+Hides in netherrack, not in ancient debris itself.
+Code: silverfish/NetherSilverfish.java (size, health, damage, infest chance, hurt call),
+     silverfish/InfestedNetherrackBlock.java (one silverfish when the block breaks).
+
+Scale: FIXED. From day 0. The moon does not change it.
+
+
+HOW IT WORKS
+------------
+1. In the Nether, INFEST_CHANCE of netherrack hides one (0.2%, one block in five hundred).
+   The block looks like netherrack. Ancient debris itself is not infested.
+2. Break that block: one nether silverfish comes out. A bed blast does the same.
+3. Silk Touch drops netherrack and does not release the silverfish, like vanilla infested stone.
+4. Size 1.3 times a silverfish. 12 hearts. One bite is 4 hearts.
+5. Fire and lava do not hurt it.
+6. When hurt, it calls others out of nearby infested netherrack, like a silverfish in stone.
+7. The model is the vanilla silverfish. No separate model file.
+
+
+COMMAND
+-------
+  /etsilverfish
+  /evolvingthreats spawn nether_silverfish
+One nether silverfish 6 blocks along the look. Needs operator rights.
+
+
+SETTINGS (NetherSilverfish.java)
+--------------------------------
+  ENABLED .................... true
+  INFEST_CHANCE .............. 0.002 — 0.2% of netherrack. FIXED from day 0
+  SIZE ....................... 1.3 — a bit bigger than a silverfish
+  MAX_HEALTH ................. 24 — 12 hearts
+  ATTACK_DAMAGE .............. 8 — 4 hearts
+  MOVE_SPEED ................. 0.25 — same as a silverfish
+  WAKE_RANGE_XZ .............. 10 — hurt call, sideways
+  WAKE_RANGE_Y ............... 5 — hurt call, up and down
+
+
+TEST
+----
+1. /etsilverfish. Dark red, a bit bigger than a silverfish. Stand in fire or lava: it stays alive.
+2. Let it bite: about 4 hearts.
+3. In the Nether, mine netherrack or blast it with a bed. About one block in five hundred should release one.
+4. Hit one while infested netherrack is nearby: more can come out of the walls.
+5. Silk Touch on an infested block: netherrack drops, no silverfish.

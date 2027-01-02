@@ -1,8 +1,11 @@
 package com.example.skeleton;
 
+import com.example.advancement.ModAdvancements;
 import com.example.entity.CorrosionPlayerEntity;
 import com.example.entity.CorrosionSkeletonEntity;
 import com.example.mixin.RangedBowAttackGoalAccessor;
+import com.example.threat.ThreatScale;
+import com.example.threat.ThreatTable;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -35,6 +38,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.phys.Vec3;
 import com.example.EvolvingThreats;
 
@@ -50,11 +56,16 @@ public final class CorrosionArrowSkeleton {
 	public static final boolean ENABLED = true;
 
 	/**
-	 * Chance (0.0–1.0) that an eligible skeleton becomes a corrosion archer.
-	 * 0.005 = 0.5%, one in two hundred. FIXED from day 0: days and the moon do not change it.
+	 * Chance (0.0–1.0) on day 20, when this skeleton first appears.
+	 * 0.005 = 0.5%, one in two hundred. GROWING: rises until day 100. Moon shifts it.
+	 */
+	public static final float SPAWN_CHANCE_START = 0.005f;
+
+	/**
+	 * Chance (0.0–1.0) on day 100. 0.0125 = 1.25%, one in eighty.
 	 * 0 = command only.
 	 */
-	public static final float SPAWN_CHANCE = 0.005f;
+	public static final float SPAWN_CHANCE = 0.0125f;
 
 	/**
 	 * How far it shoots, in blocks. Vanilla skeleton 15. Fast bow 30. Sniper 128.
@@ -80,6 +91,13 @@ public final class CorrosionArrowSkeleton {
 	 * 6 = like a normal skeleton on normal difficulty, many misses at this range.
 	 */
 	public static final float INACCURACY = 1.5f;
+
+	/**
+	 * Random health on spawn, both ends included. Ordinary skeletons in this mod roll 20–40.
+	 * 35 and 50 = 17.5 to 25 hearts. A small corrosion skeleton uses this too, not the small 10–16.
+	 */
+	public static final int HEALTH_MIN = 35;
+	public static final int HEALTH_MAX = 50;
 
 	/** Corrosion I duration, seconds. A new hit refreshes the timer. */
 	public static final int DURATION_I_SECONDS = 6;
@@ -125,6 +143,19 @@ public final class CorrosionArrowSkeleton {
 	/** How often armor loses durability while Corrosion is active. 20 ticks = 1 second. */
 	public static final int DRAIN_INTERVAL_TICKS = 20;
 
+	/**
+	 * Tools and weapons in the hotbar break this much faster than armor of the same material.
+	 * 0.5 = twice as fast: iron sword about 9 seconds of Corrosion III, diamond sword about 12.
+	 * 1.0 = same time as armor. 0.25 = four times faster.
+	 */
+	public static final float HOTBAR_TIME_FACTOR = 0.5f;
+
+	/** Shortest pause between hiss + crack sounds, seconds. */
+	public static final int SOUND_INTERVAL_MIN_SECONDS = 3;
+
+	/** Longest pause between hiss + crack sounds, seconds. */
+	public static final int SOUND_INTERVAL_MAX_SECONDS = 4;
+
 	/** Green dust trail behind the arrow. RGB 0x55FF55. */
 	public static final int TRAIL_COLOR = 0x55FF55;
 	public static final float TRAIL_SCALE = 1.0f;
@@ -134,6 +165,10 @@ public final class CorrosionArrowSkeleton {
 	private static final EquipmentSlot[] ARMOR_SLOTS = {
 			EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET,
 	};
+
+	/** Hotbar slots 0–8. Remainders sit after the four armor slots. */
+	private static final int HOTBAR_SIZE = 9;
+	private static final int HOTBAR_REMAINDER_OFFSET = 4;
 
 	private static final float VANILLA_ARROW_SPEED = 1.6f;
 	private static final float VANILLA_ARC = 0.2f;
@@ -172,17 +207,43 @@ public final class CorrosionArrowSkeleton {
 		if (!(skeleton.level() instanceof ServerLevel)) {
 			return false;
 		}
+		if (!com.example.extended.ExtendedFeatures.enabled(skeleton.level())
+				&& data.evolvingthreats$getCorrosionLevel() <= 0) {
+			return false;
+		}
 		if (!canBeCorrosion(skeleton)) {
 			return false;
 		}
 		if (data.evolvingthreats$getCorrosionLevel() > 0) {
+			applyHealth(skeleton);
 			return true;
 		}
-		if (SPAWN_CHANCE <= 0.0f || skeleton.getRandom().nextFloat() >= SPAWN_CHANCE) {
+		float chance = ThreatScale.growingChanceFromDay(
+				skeleton.level(),
+				ThreatTable.CORROSION_ARROW_DAY,
+				SPAWN_CHANCE_START,
+				SPAWN_CHANCE);
+		if (chance <= 0.0f || skeleton.getRandom().nextFloat() >= chance) {
 			return false;
 		}
 		data.evolvingthreats$setCorrosionLevel(1 + skeleton.getRandom().nextInt(3));
+		applyHealth(skeleton);
 		return true;
+	}
+
+	/** Overwrites the ordinary 20–40 roll and the small skeleton 10–16. */
+	public static void applyHealth(AbstractSkeleton skeleton) {
+		if (!isCorrosion(skeleton)) {
+			return;
+		}
+		int low = Math.min(HEALTH_MIN, HEALTH_MAX);
+		int high = Math.max(HEALTH_MIN, HEALTH_MAX);
+		int health = low + skeleton.getRandom().nextInt(high - low + 1);
+		var maxHealth = skeleton.getAttribute(Attributes.MAX_HEALTH);
+		if (maxHealth != null) {
+			maxHealth.setBaseValue(health);
+			skeleton.setHealth(health);
+		}
 	}
 
 	public static boolean canBeCorrosion(AbstractSkeleton skeleton) {
@@ -266,6 +327,9 @@ public final class CorrosionArrowSkeleton {
 			return;
 		}
 		applyEffect(player, level);
+		if (player instanceof ServerPlayer serverPlayer) {
+			ModAdvancements.onCorrosionHit(serverPlayer);
+		}
 	}
 
 	/** Shield already blocked. Player stays clean; the shield loses a quarter of its bar. */
@@ -305,17 +369,16 @@ public final class CorrosionArrowSkeleton {
 		long next = data.evolvingthreats$getCorrosionNextDrain();
 		if (next <= 0L) {
 			data.evolvingthreats$setCorrosionNextDrain(now + DRAIN_INTERVAL_TICKS);
-			return;
+		} else if (now >= next) {
+			data.evolvingthreats$setCorrosionNextDrain(now + DRAIN_INTERVAL_TICKS);
+			MobEffectInstance effect = player.getEffect(CORROSION);
+			if (effect != null) {
+				int level = effect.getAmplifier() + 1;
+				drainArmor(player, data, level);
+				drainHotbar(player, data, level);
+			}
 		}
-		if (now < next) {
-			return;
-		}
-		data.evolvingthreats$setCorrosionNextDrain(now + DRAIN_INTERVAL_TICKS);
-		MobEffectInstance effect = player.getEffect(CORROSION);
-		if (effect == null) {
-			return;
-		}
-		drainArmor(player, data, effect.getAmplifier() + 1);
+		maybePlaySounds(player, data, now);
 	}
 
 	public static void spawn(ServerLevel level, Vec3 pos, LivingEntity lookAt, int corrosionLevel) {
@@ -328,7 +391,7 @@ public final class CorrosionArrowSkeleton {
 		}
 		float yaw = lookAt == null ? level.getRandom().nextFloat() * 360.0f : faceYaw(pos, lookAt);
 		skeleton.snapTo(pos.x, pos.y, pos.z, yaw, 0.0f);
-		int marked = corrosionLevel <= 0 ? 1 + level.getRandom().nextInt(3) : Mth.clamp(corrosionLevel, 1, 3);
+		int marked = corrosionLevel <= 0 ? 1 + level.getRandom().nextInt(3) : Math.clamp(corrosionLevel, 1, 3);
 		if (skeleton instanceof CorrosionSkeletonEntity data) {
 			data.evolvingthreats$setCorrosionLevel(marked);
 		}
@@ -349,7 +412,7 @@ public final class CorrosionArrowSkeleton {
 		if (CORROSION == null) {
 			return;
 		}
-		int amplifier = Mth.clamp(level, 1, 3) - 1;
+		int amplifier = Math.clamp(level, 1, 3) - 1;
 		int ticks = durationSeconds(level) * 20;
 		MobEffectInstance current = player.getEffect(CORROSION);
 		if (current != null && current.getAmplifier() > amplifier) {
@@ -357,9 +420,58 @@ public final class CorrosionArrowSkeleton {
 			ticks = Math.max(current.getDuration(), ticks);
 		}
 		player.addEffect(new MobEffectInstance(CORROSION, ticks, amplifier, false, true, true));
-		if (player instanceof CorrosionPlayerEntity data && data.evolvingthreats$getCorrosionNextDrain() <= 0L) {
-			data.evolvingthreats$setCorrosionNextDrain(player.level().getGameTime() + DRAIN_INTERVAL_TICKS);
+		if (player instanceof CorrosionPlayerEntity data) {
+			long now = player.level().getGameTime();
+			if (data.evolvingthreats$getCorrosionNextDrain() <= 0L) {
+				data.evolvingthreats$setCorrosionNextDrain(now + DRAIN_INTERVAL_TICKS);
+			}
+			if (data.evolvingthreats$getCorrosionNextSound() <= 0L) {
+				playCorrosionSounds(player);
+				data.evolvingthreats$setCorrosionNextSound(now + nextSoundDelay(player));
+			}
 		}
+	}
+
+	private static void maybePlaySounds(Player player, CorrosionPlayerEntity data, long now) {
+		long next = data.evolvingthreats$getCorrosionNextSound();
+		if (next <= 0L) {
+			data.evolvingthreats$setCorrosionNextSound(now + nextSoundDelay(player));
+			return;
+		}
+		if (now < next) {
+			return;
+		}
+		playCorrosionSounds(player);
+		data.evolvingthreats$setCorrosionNextSound(now + nextSoundDelay(player));
+	}
+
+	private static int nextSoundDelay(Player player) {
+		int min = Math.max(1, SOUND_INTERVAL_MIN_SECONDS);
+		int max = Math.max(min, SOUND_INTERVAL_MAX_SECONDS);
+		int seconds = min + player.getRandom().nextInt(max - min + 1);
+		return seconds * 20;
+	}
+
+	/** Hiss of acid, then the crack of gear. Not every drain second: that would spam. */
+	private static void playCorrosionSounds(Player player) {
+		player.level().playSound(
+				null,
+				player.getX(),
+				player.getY(),
+				player.getZ(),
+				SoundEvents.FIRE_EXTINGUISH,
+				SoundSource.PLAYERS,
+				0.55f,
+				1.35f);
+		player.level().playSound(
+				null,
+				player.getX(),
+				player.getY(),
+				player.getZ(),
+				SoundEvents.ITEM_BREAK.value(),
+				SoundSource.PLAYERS,
+				0.7f,
+				0.75f);
 	}
 
 	private static void drainArmor(Player player, CorrosionPlayerEntity data, int level) {
@@ -384,11 +496,59 @@ public final class CorrosionArrowSkeleton {
 		}
 	}
 
+	private static void drainHotbar(Player player, CorrosionPlayerEntity data, int level) {
+		var inventory = player.getInventory();
+		for (int slot = 0; slot < HOTBAR_SIZE; slot++) {
+			int remainderIndex = HOTBAR_REMAINDER_OFFSET + slot;
+			ItemStack stack = inventory.getItem(slot);
+			if (!canOxidizeHotbar(stack)) {
+				data.evolvingthreats$setCorrosionRemainder(remainderIndex, 0.0f);
+				continue;
+			}
+			int max = stack.getMaxDamage();
+			float seconds = secondsToBreak(stack, level) * unbreakingTime(stack, player) * HOTBAR_TIME_FACTOR;
+			if (max <= 0 || seconds <= 0.01f) {
+				continue;
+			}
+			float remainder = data.evolvingthreats$getCorrosionRemainder(remainderIndex) + (max / seconds);
+			int whole = (int) remainder;
+			data.evolvingthreats$setCorrosionRemainder(remainderIndex, remainder - whole);
+			if (whole > 0) {
+				damageHotbarStack(player, slot, stack, whole);
+			}
+		}
+	}
+
 	private static boolean canOxidize(ItemStack stack) {
 		if (stack.isEmpty() || !stack.isDamageableItem() || isLeather(stack)) {
 			return false;
 		}
 		return secondsToBreak(stack, 3) > 0.0f;
+	}
+
+	/** Tools and weapons in the hotbar. Armor, shield, food and blocks stay as they are. */
+	private static boolean canOxidizeHotbar(ItemStack stack) {
+		if (stack.isEmpty() || !stack.isDamageableItem() || !isToolOrWeapon(stack)) {
+			return false;
+		}
+		return secondsToBreak(stack, 3) > 0.0f;
+	}
+
+	private static boolean isToolOrWeapon(ItemStack stack) {
+		return stack.is(ItemTags.SWORDS)
+				|| stack.is(ItemTags.AXES)
+				|| stack.is(ItemTags.PICKAXES)
+				|| stack.is(ItemTags.SHOVELS)
+				|| stack.is(ItemTags.HOES)
+				|| stack.is(ItemTags.SPEARS)
+				|| stack.is(Items.BOW)
+				|| stack.is(Items.CROSSBOW)
+				|| stack.is(Items.TRIDENT)
+				|| stack.is(Items.MACE)
+				|| stack.is(Items.SHEARS)
+				|| stack.is(Items.FLINT_AND_STEEL)
+				|| stack.is(Items.FISHING_ROD)
+				|| stack.is(Items.BRUSH);
 	}
 
 	private static boolean isLeather(ItemStack stack) {
@@ -441,7 +601,85 @@ public final class CorrosionArrowSkeleton {
 		if (item == Items.TURTLE_HELMET) {
 			return TURTLE_SECONDS_III;
 		}
+		return toolSecondsIii(stack);
+	}
+
+	/** Base Corrosion III time for a hotbar tool, before the hotbar speed factor. Wood and stone stay whole. */
+	private static float toolSecondsIii(ItemStack stack) {
+		Item item = stack.getItem();
+		if (isWoodenTool(item) || isStoneTool(item) || item == Items.BOW || item == Items.CROSSBOW
+				|| item == Items.FISHING_ROD || item == Items.BRUSH) {
+			return 0.0f;
+		}
+		if (isCopperTool(item)) {
+			return COPPER_SECONDS_III;
+		}
+		if (isGoldenTool(item)) {
+			return GOLD_SECONDS_III;
+		}
+		if (isIronTool(item) || item == Items.SHEARS || item == Items.FLINT_AND_STEEL
+				|| item == Items.TRIDENT || item == Items.MACE) {
+			return IRON_SECONDS_III;
+		}
+		if (isDiamondTool(item)) {
+			return DIAMOND_SECONDS_III;
+		}
+		if (isNetheriteTool(item)) {
+			return NETHERITE_SECONDS_III;
+		}
 		return 0.0f;
+	}
+
+	private static boolean isWoodenTool(Item item) {
+		return item == Items.WOODEN_SWORD || item == Items.WOODEN_AXE || item == Items.WOODEN_PICKAXE
+				|| item == Items.WOODEN_SHOVEL || item == Items.WOODEN_HOE || item == Items.WOODEN_SPEAR;
+	}
+
+	private static boolean isStoneTool(Item item) {
+		return item == Items.STONE_SWORD || item == Items.STONE_AXE || item == Items.STONE_PICKAXE
+				|| item == Items.STONE_SHOVEL || item == Items.STONE_HOE || item == Items.STONE_SPEAR;
+	}
+
+	private static boolean isCopperTool(Item item) {
+		return item == Items.COPPER_SWORD || item == Items.COPPER_AXE || item == Items.COPPER_PICKAXE
+				|| item == Items.COPPER_SHOVEL || item == Items.COPPER_HOE || item == Items.COPPER_SPEAR;
+	}
+
+	private static boolean isGoldenTool(Item item) {
+		return item == Items.GOLDEN_SWORD || item == Items.GOLDEN_AXE || item == Items.GOLDEN_PICKAXE
+				|| item == Items.GOLDEN_SHOVEL || item == Items.GOLDEN_HOE || item == Items.GOLDEN_SPEAR;
+	}
+
+	private static boolean isIronTool(Item item) {
+		return item == Items.IRON_SWORD || item == Items.IRON_AXE || item == Items.IRON_PICKAXE
+				|| item == Items.IRON_SHOVEL || item == Items.IRON_HOE || item == Items.IRON_SPEAR;
+	}
+
+	private static boolean isDiamondTool(Item item) {
+		return item == Items.DIAMOND_SWORD || item == Items.DIAMOND_AXE || item == Items.DIAMOND_PICKAXE
+				|| item == Items.DIAMOND_SHOVEL || item == Items.DIAMOND_HOE || item == Items.DIAMOND_SPEAR;
+	}
+
+	private static boolean isNetheriteTool(Item item) {
+		return item == Items.NETHERITE_SWORD || item == Items.NETHERITE_AXE || item == Items.NETHERITE_PICKAXE
+				|| item == Items.NETHERITE_SHOVEL || item == Items.NETHERITE_HOE || item == Items.NETHERITE_SPEAR;
+	}
+
+	private static void damageHotbarStack(Player player, int slot, ItemStack stack, int loss) {
+		int max = stack.getMaxDamage();
+		if (max <= 0 || loss <= 0) {
+			return;
+		}
+		int next = stack.getDamageValue() + loss;
+		if (player instanceof ServerPlayer serverPlayer) {
+			CriteriaTriggers.ITEM_DURABILITY_CHANGED.trigger(serverPlayer, stack, Math.min(next, max));
+		}
+		if (next >= max) {
+			player.getInventory().setItem(slot, ItemStack.EMPTY);
+		} else {
+			stack.setDamageValue(next);
+			player.getInventory().setItem(slot, stack);
+		}
 	}
 
 	private static float unbreakingTime(ItemStack stack, Player player) {

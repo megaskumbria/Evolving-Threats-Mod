@@ -10,10 +10,13 @@ import org.spongepowered.asm.mixin.Unique;
 public class CorrosionPlayerDataMixin implements CorrosionPlayerEntity {
 
 	@Unique
-	private final float[] evolvingthreats$corrosionRemainder = new float[4];
+	private final float[] evolvingthreats$corrosionRemainder = new float[13];
 
 	@Unique
 	private long evolvingthreats$corrosionNextDrain;
+
+	@Unique
+	private long evolvingthreats$corrosionNextSound;
 
 	@Override
 	public float evolvingthreats$getCorrosionRemainder(int slotIndex) {
@@ -42,8 +45,19 @@ public class CorrosionPlayerDataMixin implements CorrosionPlayerEntity {
 	}
 
 	@Override
+	public long evolvingthreats$getCorrosionNextSound() {
+		return evolvingthreats$corrosionNextSound;
+	}
+
+	@Override
+	public void evolvingthreats$setCorrosionNextSound(long gameTime) {
+		this.evolvingthreats$corrosionNextSound = gameTime;
+	}
+
+	@Override
 	public void evolvingthreats$clearCorrosionDrain() {
 		evolvingthreats$corrosionNextDrain = 0L;
+		evolvingthreats$corrosionNextSound = 0L;
 		for (int i = 0; i < evolvingthreats$corrosionRemainder.length; i++) {
 			evolvingthreats$corrosionRemainder[i] = 0.0f;
 		}

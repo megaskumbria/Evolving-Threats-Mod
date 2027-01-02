@@ -61,6 +61,9 @@ public final class WhiteEyesNight {
 		if (!WhiteEyes.ENABLED || level.dimension() != Level.OVERWORLD) {
 			return;
 		}
+		if (!com.example.extended.ExtendedFeatures.enabled(level)) {
+			return;
+		}
 		if (level.getDifficulty() == Difficulty.PEACEFUL) {
 			return;
 		}
@@ -118,6 +121,9 @@ public final class WhiteEyesNight {
 	 */
 	public static Player.BedSleepingProblem onAllowSleeping(Player player, BlockPos pos) {
 		if (!WhiteEyes.ENABLED || !(player instanceof ServerPlayer serverPlayer)) {
+			return null;
+		}
+		if (!com.example.extended.ExtendedFeatures.enabled(serverPlayer.level())) {
 			return null;
 		}
 		if (!(serverPlayer.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) {

@@ -1,41 +1,42 @@
-МАЛЕНЬКИЙ СКЕЛЕТ
-=================
+SMALL SKELETON
+==============
 
-Тип: обычный скелет и странник.
-Код: skeleton/SmallSkeleton.java (шанс, рост, скорость, здоровье),
-     mixin/SkeletonMixin.java (бросок при появлении, после общего здоровья).
+Type: ordinary skeleton and stray.
+Code: skeleton/SmallSkeleton.java (chance, size, speed, health),
+     mixin/SkeletonMixin.java (roll on spawn, after the shared health roll).
 
 
-КАК РАБОТАЕТ
+HOW IT WORKS
 ------------
-1. Шанс SPAWN_CHANCE (5%). Решается один раз при появлении.
-2. Рост 0.5 — вдвое меньше обычного. Уменьшаются и модель, и место, куда попадают удары.
-3. Бегает в 1.5 раза быстрее обычного скелета (как детёныш зомби относительно взрослого).
-4. Здоровье 10–16 вместо 20–40 у взрослого. Общий бросок здоровья срабатывает раньше
-   и здесь перезаписывается.
-5. Лук обычный: стреляет с тех же 15 блоков и с той же паузой.
-   Дальний быстрый лук, тотем и два оружия ближнего боя ему не выдаются.
-   Вредная стрела, щит, броня, чары и зелья — как у обычного скелета.
-   Стрелы коррозии тоже могут выпасть: дальность тогда 32, как у взрослого с коррозией.
-6. На солнце горит. При загрузке мира остаётся маленьким: рост, скорость и здоровье
-   уже записаны в самого моба.
-7. Не бывает у скелета-иссушителя, болотного и пустынного скелетов, у скелетов из рейда
-   и у скелета «700 IQ».
+1. Chance SPAWN_CHANCE (5%). Rolled once on spawn.
+2. Size 0.5 — half a normal skeleton. Both the model and the hitbox shrink.
+3. Runs 1.5 times faster than a normal skeleton (like a baby zombie compared with an adult).
+4. Health 10–16 instead of 20–40 for an adult. The shared health roll happens first
+   and is overwritten here.
+5. Ordinary bow: shoots from the same 15 blocks and with the same pause.
+   Fast long-range bow, totem, and two melee weapons are not given.
+   Harmful arrow, shield, armor, enchants, and potions — same as a normal skeleton.
+   Corrosion arrows can also roll: range is then 32, same as an adult with corrosion.
+   Explosive arrows can also roll: health is then 30–40, range 24.
+6. Burns in sunlight. After a world reload it stays small: size, speed, and health
+   are already stored on the mob.
+7. Never a wither skeleton, bogged, or parched, never a raid skeleton,
+   and never the “700 IQ” skeleton.
 
 
 SETTINGS
----------
+--------
   SmallSkeleton.java
     ENABLED .................... true
-    SPAWN_CHANCE ............... 0.05 — 5%, один из двадцати
-    SCALE ...................... 0.5 — рост, 1.0 = обычный
-    SPEED_MULTIPLIER ........... 1.5 — во сколько раз быстрее
+    SPAWN_CHANCE ............... 0.05 — 5%, one in twenty
+    SCALE ...................... 0.5 — size, 1.0 = normal
+    SPEED_MULTIPLIER ........... 1.5 — how many times faster
     HEALTH_MIN ................. 10
     HEALTH_MAX ................. 16
 
 
-ТЕСТ
+TEST
 ----
-Позови несколько скелетов: /summon skeleton
-Примерно каждый двадцатый должен быть заметно ниже и быстрее.
-Убей его: сердец меньше, чем у стоящего рядом взрослого.
+Summon several skeletons: /summon skeleton
+About one in twenty should be clearly shorter and faster.
+Kill it: fewer hearts than an adult standing nearby.

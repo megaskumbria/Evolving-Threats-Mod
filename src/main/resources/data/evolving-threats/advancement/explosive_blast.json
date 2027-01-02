@@ -1,0 +1,33 @@
+{
+  "parent": "evolving-threats:explosive_skeleton",
+  "display": {
+    "icon": {
+      "id": "minecraft:tnt"
+    },
+    "title": {
+      "translate": "advancements.evolving-threats.explosive_blast.title"
+    },
+    "description": {
+      "translate": "advancements.evolving-threats.explosive_blast.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 40,
+    "loot": [
+      "evolving-threats:advancement/explosive_blast"
+    ]
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

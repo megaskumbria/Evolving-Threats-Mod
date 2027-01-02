@@ -30,10 +30,14 @@ import com.example.zombie.ZombieMjolnir;
 import com.example.zombie.ZombieSorcerer;
 import com.example.ritual.RitualBand;
 import com.example.skeleton.CorrosionArrowSkeleton;
+import com.example.skeleton.ExplosiveArrowSkeleton;
 import com.example.skeleton.RandomArrowSkeleton;
 import com.example.skeleton.SniperSkeleton;
 import com.example.skeleton.TacticianSkeleton;
+import com.example.extended.ExtendedFeatures;
 import com.example.golem.DamagedGolem;
+import com.example.ghast.FastGhast;
+import com.example.silverfish.NetherSilverfish;
 import com.example.piglin.HellBerserk;
 import com.example.piglin.NetherBand;
 import com.example.spawnerhead.SpawnerHeadMob;
@@ -116,6 +120,12 @@ public final class EvolvingThreatsCommands {
 										ctx.getSource(),
 										IntegerArgument.getInteger(ctx, "level")
 								))))
+				.then(Commands.literal("explosive")
+						.executes(ctx -> spawnExplosive(ctx.getSource())))
+				.then(Commands.literal("fast_ghast")
+						.executes(ctx -> spawnFastGhast(ctx.getSource())))
+				.then(Commands.literal("nether_silverfish")
+						.executes(ctx -> spawnNetherSilverfish(ctx.getSource())))
 				.then(Commands.literal("patrol")
 						.executes(ctx -> spawnPatrol(ctx.getSource())))
 				.then(Commands.literal("alchemist")
@@ -262,6 +272,11 @@ public final class EvolvingThreatsCommands {
 										IntegerArgument.getInteger(ctx, "seconds")
 								))))));
 
+		dispatcher.register(root.then(Commands.literal("extended")
+				.executes(ctx -> extendedStatus(ctx.getSource()))
+				.then(Commands.literal("on")
+						.executes(ctx -> extendedOn(ctx.getSource())))));
+
 		dispatcher.register(root.then(Commands.literal("day")
 				.executes(ctx -> dayStatus(ctx.getSource()))
 				.then(Commands.literal("set")
@@ -331,6 +346,18 @@ public final class EvolvingThreatsCommands {
 								ctx.getSource(),
 								IntegerArgument.getInteger(ctx, "level")
 						))));
+
+		dispatcher.register(Commands.literal("etexplosive")
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
+				.executes(ctx -> spawnExplosive(ctx.getSource())));
+
+		dispatcher.register(Commands.literal("etghast")
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
+				.executes(ctx -> spawnFastGhast(ctx.getSource())));
+
+		dispatcher.register(Commands.literal("etsilverfish")
+				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
+				.executes(ctx -> spawnNetherSilverfish(ctx.getSource())));
 
 		dispatcher.register(Commands.literal("etalchemist")
 				.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
@@ -926,6 +953,71 @@ public final class EvolvingThreatsCommands {
 		return 1;
 	}
 
+	private static int spawnExplosive(CommandSourceStack source) {
+		if (!(source.getLevel() instanceof ServerLevel level)) {
+			source.sendFailure(Component.literal("Must run on server level"));
+			return 0;
+		}
+		LivingEntity lookAt = null;
+		Vec3 pos;
+		if (source.getEntity() instanceof ServerPlayer self) {
+			pos = self.position().add(self.getLookAngle().scale(4.0));
+			lookAt = self;
+		} else {
+			pos = source.getPosition();
+		}
+		ExplosiveArrowSkeleton.spawn(level, pos, lookAt);
+		source.sendSuccess(() -> Component.literal("Spawned explosive skeleton"), true);
+		return 1;
+	}
+
+	private static int spawnNetherSilverfish(CommandSourceStack source) {
+		if (!(source.getLevel() instanceof ServerLevel level)) {
+			source.sendFailure(Component.literal("Must run on server level"));
+			return 0;
+		}
+		LivingEntity lookAt = null;
+		Vec3 pos;
+		if (source.getEntity() instanceof ServerPlayer self) {
+			Vec3 look = self.getLookAngle();
+			Vec3 flat = new Vec3(look.x, 0.0, look.z);
+			if (flat.lengthSqr() < 1.0E-4) {
+				flat = new Vec3(0.0, 0.0, 1.0);
+			}
+			pos = self.position().add(flat.normalize().scale(6.0));
+			lookAt = self;
+		} else {
+			pos = source.getPosition();
+		}
+		if (NetherSilverfish.spawn(level, pos, lookAt) == null) {
+			source.sendFailure(Component.literal("Could not spawn nether silverfish"));
+			return 0;
+		}
+		source.sendSuccess(() -> Component.literal("Spawned nether silverfish"), true);
+		return 1;
+	}
+
+	private static int spawnFastGhast(CommandSourceStack source) {
+		if (!(source.getLevel() instanceof ServerLevel level)) {
+			source.sendFailure(Component.literal("Must run on server level"));
+			return 0;
+		}
+		LivingEntity lookAt = null;
+		Vec3 pos;
+		if (source.getEntity() instanceof ServerPlayer self) {
+			pos = self.position().add(self.getLookAngle().scale(12.0)).add(0.0, 2.0, 0.0);
+			lookAt = self;
+		} else {
+			pos = source.getPosition();
+		}
+		if (FastGhast.spawn(level, pos, lookAt) == null) {
+			source.sendFailure(Component.literal("Fast ghast is disabled"));
+			return 0;
+		}
+		source.sendSuccess(() -> Component.literal("Spawned fast ghast"), true);
+		return 1;
+	}
+
 	private static final String[] MIRROR_KINDS = {
 			"skeleton", "wither", "blaze", "spider", "piglin", "brute", "enderman", "silverfish", "creeper", "witch"
 	};
@@ -1281,6 +1373,18 @@ public final class EvolvingThreatsCommands {
 		ItemStack stack = new ItemStack(Objects.requireNonNull(ModItems.ROTTEN_OVERSEER_SPAWN_EGG), count);
 		player.getInventory().add(stack);
 		source.sendSuccess(() -> Component.literal("Added Rotten Overseer spawn egg"), true);
+		return 1;
+	}
+
+	private static int extendedStatus(CommandSourceStack source) {
+		boolean on = ExtendedFeatures.enabled(source.getServer());
+		source.sendSuccess(() -> Component.literal("Extended features are " + (on ? "on" : "off")), false);
+		return 1;
+	}
+
+	private static int extendedOn(CommandSourceStack source) {
+		ExtendedFeatures.setEnabled(source.getServer(), true);
+		source.sendSuccess(() -> Component.literal("Extended features are now on"), true);
 		return 1;
 	}
 

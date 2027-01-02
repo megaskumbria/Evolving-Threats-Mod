@@ -1,0 +1,69 @@
+EXPLOSIVE-ARROW SKELETON
+========================
+
+Type: ordinary skeleton, stray, parched, and small. Not a new mob in the menu.
+Code: skeleton/ExplosiveArrowSkeleton.java (chance, range, explosion, sight, command),
+     mixin/ExplosiveSkeletonDataMixin.java (mark on the skeleton),
+     mixin/ExplosiveSkeletonSaveMixin.java (saved in the world),
+     mixin/AbstractSkeletonFastBowMixin.java (range and arrow speed),
+     mixin/SkeletonMixin.java (spawn),
+     mixin/ExplosiveArrowTickMixin.java (gray-white trail),
+     mixin/ExplosiveArrowHitMixin.java (explosion on hit and shield),
+     mixin/LivingEntityExplosiveSightMixin.java (glass, ice, and wall).
+
+
+HOW IT WORKS
+------------
+1. From day 20. Chance grows: on day 20 one in 200, on day 100 one in 80. The moon shifts it.
+   None before day 20. Ordinary skeleton, stray, parched, and small.
+   Bogged, wither, raid, sniper, captain, basilisk, “700 IQ”,
+   random-arrow, harmful-arrow, and corrosion skeletons do not become this.
+2. The skeleton looks like a normal one of its kind. The gray-white arrow trail is the tell.
+   Random health from 30 to 40. A small explosive skeleton is also 30–40, not 10–16.
+3. Shoots from 24 blocks. Notices the player from 32. The arrow flies a bit faster than normal so it can reach.
+   Plain bow: no fast bow, no Power, Punch, or Flame.
+4. Glass and ice never hide the player: this skeleton always sees through them, with no roll.
+   Leaves and water still hide.
+5. If the player is already noticed and hides behind a wall, the skeleton shoots the wall.
+   It does not notice a new player through stone.
+6. The arrow explodes as soon as it hits a block, glass, or a creature.
+   Radius 2: half as wide as TNT. Close-up damage is also about half.
+   Hurts the player, other mobs, and the skeleton itself, like TNT.
+   Block breaking follows the world rule, same as TNT.
+7. The arrow vanishes after the blast. The arrow itself deals no extra damage: only the explosion hits.
+8. If the arrow hits a raised shield from the front, the shield loses one fifth of its durability.
+   A fresh shield breaks on the 5th hit. Unbreaking does not stretch this.
+   A hit from behind does not wear the shield. The explosion can still hurt the player.
+
+
+COMMAND
+-------
+  /etexplosive
+  /evolvingthreats spawn explosive
+An ordinary skeleton 4 blocks along the look. Needs operator rights.
+
+
+SETTINGS (ExplosiveArrowSkeleton.java)
+--------------------------------------
+  ENABLED .................... true
+  SPAWN_CHANCE_START ......... 0.005 — 0.5%, one in two hundred, on day 20
+  SPAWN_CHANCE ............... 0.0125 — 1.25%, one in eighty, on day 100
+  HEALTH_MIN ................. 30
+  HEALTH_MAX ................. 40
+  ATTACK_RANGE_BLOCKS ........ 24 — how far it shoots
+  FOLLOW_RANGE ............... 32 — how far it notices
+  ARROW_SPEED ................ 2.0 — arrow speed, vanilla is 1.6
+  EXPLOSION_RADIUS ........... 2.0 — TNT is 4
+  MAX_TRANSPARENT_BLOCKS ..... 8 — how many glass or ice blocks one look may pass
+  SHIELD_HITS_TO_BREAK ....... 5 — a fresh shield breaks on the fifth block
+
+
+TEST
+----
+1. /etexplosive. The arrow leaves a gray-white trail. The skeleton looks normal. Health from 30 to 40.
+2. Hit the ground nearby with an arrow: the blast is smaller than TNT, blocks break.
+3. Stand behind glass: it sees you and shoots, the arrow explodes on the glass.
+4. Hide behind a stone wall after it has noticed you: it shoots the wall.
+5. Walk farther than 15 blocks: it still shoots, roughly out to 24.
+6. Stand next to the blast: damage is less than TNT, and the skeleton can be hurt too.
+7. Raise a shield and take 5 arrows from the front: the shield breaks on the fifth.

@@ -214,6 +214,24 @@ public final class ThreatScale {
 	}
 
 	/**
+	 * GROWING chance that stays off before {@code fromDay}.
+	 * On {@code fromDay} the baseline is {@code startChance}; on day 100 it is {@code endChance}.
+	 * The same curve and moon as other GROWING chances. If the scale is off, returns {@code endChance}.
+	 */
+	public static float growingChanceFromDay(Level level, int fromDay, float startChance, float endChance) {
+		if (!reached(level, fromDay)) {
+			return 0.0f;
+		}
+		if (!ENABLED) {
+			return endChance;
+		}
+		double span = Math.max(1.0, DAYS_TO_MAX - fromDay);
+		double t = Math.min(1.0, Math.max(0.0, (dayExact(level) - fromDay) / span));
+		float grown = thetaEff(t * DAYS_TO_MAX, worldDay(level));
+		return startChance + (endChance - startChance) * grown;
+	}
+
+	/**
 	 * Pick an index from weight arrays where each weight lerps
 	 * from {@code startWeights} (day 0) to {@code endWeights} (day 100).
 	 * Weights need not sum to 100 — relative values matter.

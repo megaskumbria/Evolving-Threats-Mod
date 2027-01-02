@@ -46,7 +46,8 @@ Double XP for killing any hostile mob. A bare mob usually gives 10 instead of 5.
 - Skeleton arrows break glass and glass panes. — FIXED
 - Random-arrow skeleton: cycles ten effects (fire, blind, poison, hunger, slowness, weakness, wither, nausea, levitation, instant damage), no repeat; no arrow in hand; armor/enchants/fast bow like normal. — FIXED
 - Sniper: shoots from 128 blocks, bow in main hand, melee in offhand; 6 hearts arrow damage before armor; fast bow speeds draw only. 1 in 500 — FIXED
-- Corrosion arrows: oxidize armor except leather; shield blocks the effect but wears fast. 1 in 200 — FIXED
+- Corrosion arrows: oxidize armor except leather and hotbar tools; shield blocks the effect but wears fast. — FROM DAY 20, GROWING
+- Explosive arrows: explode on hit, see through glass, shoot a wall if the player hid. — FROM DAY 20, GROWING
 - Dual wield melee + bow by range. — GROWING
 - Jack-o’-lantern head + fire arrows. — GROWING
 - Dispenser on head, arrow barrage. — GROWING
@@ -136,10 +137,17 @@ Double XP for killing any hostile mob. A bare mob usually gives 10 instead of 5.
 - More damage and health — FIXED
 - Overheat: faster, much more damage — FIXED
 
-19. Enderman
+19. Ghast
+- Rare ghast shoots a very fast fireball — FIXED
+
+20. Silverfish
+- Nether silverfish hide in netherrack — FIXED
+
+21. Enderman
 - Swap places with player in fight — FIXED
 - Takes and places blocks more often — FIXED
 - Stare through glass angers him — FIXED
+- Rare scare jump beside the player, blindness — FIXED
 
 Other changes:
 - At night the world can hold more hostile mobs at once. They appear in normal dark spots across the spawn area, not in a clump beside one mob. About twice as many by day 100 on a full moon. — FROM DAY 40, GROWING
@@ -157,4 +165,5 @@ Other changes:
 - Illager siege 25% from day 40 — FIXED
 - One faction per siege, never mixed
 - Revive downed players — not on the threat scale
+- Extended features: corrosion, Hell Berserk, nether silverfish, White Eyes, floating tools, damaged golems — not on the threat scale
 - Hostile mobs do not start a fight with each other after a stray hit — FIXED

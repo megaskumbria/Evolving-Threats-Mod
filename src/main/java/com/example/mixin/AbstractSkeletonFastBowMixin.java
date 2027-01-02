@@ -2,10 +2,12 @@ package com.example.mixin;
 
 import com.example.entity.BasiliskSkeletonEntity;
 import com.example.entity.CorrosionSkeletonEntity;
+import com.example.entity.ExplosiveSkeletonEntity;
 import com.example.entity.FastBowSkeletonEntity;
 import com.example.entity.SniperSkeletonEntity;
 import com.example.skeleton.BasiliskSkeleton;
 import com.example.skeleton.CorrosionArrowSkeleton;
+import com.example.skeleton.ExplosiveArrowSkeleton;
 import com.example.skeleton.FastBowSkeleton;
 import com.example.skeleton.SniperSkeleton;
 import net.minecraft.world.entity.LivingEntity;
@@ -40,6 +42,7 @@ public abstract class AbstractSkeletonFastBowMixin {
 		FastBowSkeleton.apply(skeleton, bowGoal);
 		SniperSkeleton.apply(skeleton, bowGoal);
 		CorrosionArrowSkeleton.apply(skeleton, bowGoal);
+		ExplosiveArrowSkeleton.apply(skeleton, bowGoal);
 	}
 
 	@ModifyArg(
@@ -59,6 +62,9 @@ public abstract class AbstractSkeletonFastBowMixin {
 		}
 		if (isCorrosion()) {
 			return CorrosionArrowSkeleton.ARROW_SPEED;
+		}
+		if (isExplosive()) {
+			return ExplosiveArrowSkeleton.ARROW_SPEED;
 		}
 		if (isFastBow()) {
 			return FastBowSkeleton.ARROW_SPEED;
@@ -86,6 +92,9 @@ public abstract class AbstractSkeletonFastBowMixin {
 		}
 		if (isCorrosion()) {
 			return CorrosionArrowSkeleton.arrowArc();
+		}
+		if (isExplosive()) {
+			return ExplosiveArrowSkeleton.arrowArc();
 		}
 		if (isFastBow()) {
 			return FastBowSkeleton.arrowArc();
@@ -130,6 +139,10 @@ public abstract class AbstractSkeletonFastBowMixin {
 		if (isSniper() && projectile instanceof AbstractArrow arrow) {
 			arrow.setBaseDamage(SniperSkeleton.baseDamage());
 		}
+		// The blast is the hit. A normal arrow poke on top would hurt more than half of TNT.
+		if (isExplosive() && projectile instanceof AbstractArrow arrow) {
+			arrow.setBaseDamage(0.0);
+		}
 		return projectile;
 	}
 
@@ -171,5 +184,11 @@ public abstract class AbstractSkeletonFastBowMixin {
 		AbstractSkeleton skeleton = (AbstractSkeleton) (Object) this;
 		return skeleton instanceof CorrosionSkeletonEntity data && data.evolvingthreats$getCorrosionLevel() > 0
 				&& CorrosionArrowSkeleton.ENABLED;
+	}
+
+	private boolean isExplosive() {
+		AbstractSkeleton skeleton = (AbstractSkeleton) (Object) this;
+		return skeleton instanceof ExplosiveSkeletonEntity data && data.evolvingthreats$isExplosive()
+				&& ExplosiveArrowSkeleton.ENABLED;
 	}
 }

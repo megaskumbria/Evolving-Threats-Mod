@@ -1,0 +1,33 @@
+{
+  "parent": "evolving-threats:corrosion_skeleton",
+  "display": {
+    "icon": {
+      "id": "minecraft:leather_chestplate"
+    },
+    "title": {
+      "translate": "advancements.evolving-threats.corrosion_hit.title"
+    },
+    "description": {
+      "translate": "advancements.evolving-threats.corrosion_hit.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 40,
+    "loot": [
+      "evolving-threats:advancement/corrosion_hit"
+    ]
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

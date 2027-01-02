@@ -1,6 +1,6 @@
 package com.example.entity;
 
-/* Fractional armor wear and the next drain tick while Corrosion is on the player. */
+/* Fractional wear, drain timer, and the next hiss/crack while Corrosion is on the player. */
 public interface CorrosionPlayerEntity {
 
 	float evolvingthreats$getCorrosionRemainder(int slotIndex);
@@ -10,6 +10,10 @@ public interface CorrosionPlayerEntity {
 	long evolvingthreats$getCorrosionNextDrain();
 
 	void evolvingthreats$setCorrosionNextDrain(long gameTime);
+
+	long evolvingthreats$getCorrosionNextSound();
+
+	void evolvingthreats$setCorrosionNextSound(long gameTime);
 
 	void evolvingthreats$clearCorrosionDrain();
 }

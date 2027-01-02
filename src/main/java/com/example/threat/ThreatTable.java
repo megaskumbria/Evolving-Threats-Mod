@@ -6,8 +6,8 @@ package com.example.threat;
  *
  * <p>How to read:
  * <ul>
- *   <li><b>"From day N"</b> — mechanic is off before N; from N onward chance is exactly as in the mob class
- *       (marked FIXED there). Moon does not affect these.</li>
+ *   <li><b>"From day N"</b> — mechanic is off before N. FIXED then uses the class chance; moon ignored.
+ *       GROWING then rises from the start chance on day N to the end chance on day 100; moon shifts it.</li>
  *   <li><b>"Start value"</b> — chance at world day 0. By day 100 it reaches the number in the mob class
  *       (now labeled "end of scale"). Along the way, moon shifts the chance (see {@link ThreatScale}).</li>
  * </ul>
@@ -86,6 +86,18 @@ public final class ThreatTable {
 	 * to the red-eye icon. Kept at 60 even though the captain now appears from day 40.
 	 */
 	public static final int PHASE_TWO_DAY = 60;
+
+	/**
+	 * Explosive-arrow skeleton. Chance grows in {@code ExplosiveArrowSkeleton}.
+	 * None before this day.
+	 */
+	public static final int EXPLOSIVE_ARROW_DAY = 20;
+
+	/**
+	 * Corrosion-arrow skeleton. Chance grows in {@code CorrosionArrowSkeleton}.
+	 * None before this day.
+	 */
+	public static final int CORROSION_ARROW_DAY = 20;
 
 	/** Bastion: normal zombie or skeleton with high health pool. Chance in {@code Bastion}, FIXED by day. */
 	public static final int BASTION_DAY = 20;

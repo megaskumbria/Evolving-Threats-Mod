@@ -18,6 +18,7 @@ import com.example.skeleton.SkeletonCaptain;
 import com.example.skeleton.SkeletonHorseman;
 import com.example.skeleton.SkeletonPunchBow;
 import com.example.skeleton.CorrosionArrowSkeleton;
+import com.example.skeleton.ExplosiveArrowSkeleton;
 import com.example.skeleton.HarmfulArrowSkeleton;
 import com.example.skeleton.RandomArrowSkeleton;
 import com.example.skeleton.SmallSkeleton;
@@ -104,6 +105,10 @@ public class SkeletonMixin {
 				SkeletonPunchBow.tryApply(skeleton);
 				CorrosionArrowSkeleton.stripFlame(skeleton);
 				skeleton.reassessWeaponGoal();
+			} else if (!bastion && !spiky && ExplosiveArrowSkeleton.tryRoll(skeleton)) {
+				ExplosiveArrowSkeleton.ensureBow(skeleton);
+				ExplosiveArrowSkeleton.stripBowEnchants(skeleton);
+				skeleton.reassessWeaponGoal();
 			}
 			return;
 		}
@@ -133,18 +138,28 @@ public class SkeletonMixin {
 		boolean totem = !sniper && !dualMelee && !small && MobTotem.tryEquip(skeleton);
 		boolean handsTaken = dualMelee || totem;
 		// Corrosion needs a bow. Dual melee already took it. Harmful and random arrows stay separate.
+		// Health 35–50 after the small roll, so a small corrosion skeleton is not left at 10–16.
 		boolean corrosion = !sniper && !dualMelee && !bastion && !spiky && CorrosionArrowSkeleton.tryRoll(skeleton);
 		if (corrosion) {
 			CorrosionArrowSkeleton.ensureBow(skeleton);
+			CorrosionArrowSkeleton.applyHealth(skeleton);
+		}
+		// Explosive arrows need a bow. Separate from corrosion, random arrows, and harmful arrows.
+		// Health 30–40 after the small roll, so a small explosive skeleton is not left at 10–16.
+		boolean explosive = !sniper && !dualMelee && !bastion && !spiky && !corrosion
+				&& ExplosiveArrowSkeleton.tryRoll(skeleton);
+		if (explosive) {
+			ExplosiveArrowSkeleton.ensureBow(skeleton);
+			ExplosiveArrowSkeleton.applyHealth(skeleton);
 		}
 		// Accidental arrows: the bow remains, the arrow with effect is not placed in the hand.
 		// Two swords are removed from the bow - this skeleton does not give this chance.
-		if (!sniper && !dualMelee && !bastion && !spiky && !corrosion) {
+		if (!sniper && !dualMelee && !bastion && !spiky && !corrosion && !explosive) {
 			RandomArrowSkeleton.tryRoll(skeleton);
 		}
 		boolean randomArrows = RandomArrowSkeleton.isActive(skeleton);
 		// Two melee weapons remove the bow. The totem, arrow, or sword occupy the other hand.
-		if (!sniper && !handsTaken && !randomArrows && !corrosion && !HarmfulArrowSkeleton.tryEquip(skeleton)) {
+		if (!sniper && !handsTaken && !randomArrows && !corrosion && !explosive && !HarmfulArrowSkeleton.tryEquip(skeleton)) {
 			RandomWeapons.rollSkeletonLoadout(skeleton);
 			MobShields.tryEquip(skeleton);
 		} else if (randomArrows && !totem && !dualMelee) {
@@ -161,9 +176,14 @@ public class SkeletonMixin {
 		}
 		MobEnchantments.rollForSkeleton(skeleton);
 		// Punch III–VIII over normal enchants. The captain and 700 IQ don't get there.
-		SkeletonPunchBow.tryApply(skeleton);
+		if (!explosive) {
+			SkeletonPunchBow.tryApply(skeleton);
+		}
 		if (corrosion) {
 			CorrosionArrowSkeleton.stripFlame(skeleton);
+		}
+		if (explosive) {
+			ExplosiveArrowSkeleton.stripBowEnchants(skeleton);
 		}
 		boolean fullSet = RandomArmor.rollForSkeleton(skeleton);
 		MobEnchantments.rollArmorForSkeleton(skeleton);
@@ -175,7 +195,7 @@ public class SkeletonMixin {
 			}
 		}
 		// Long-distance onions only in adults and only if the onions remain.
-		if (!small && !corrosion) {
+		if (!small && !corrosion && !explosive) {
 			FastBowSkeleton.tryRoll(skeleton);
 		}
 		skeleton.reassessWeaponGoal();

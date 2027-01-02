@@ -3,7 +3,9 @@ package com.example;
 import com.example.advancement.ModAdvancements;
 import com.example.command.EvolvingThreatsCommands;
 import com.example.golem.DamagedGolem;
+import com.example.extended.ExtendedFeatures;
 import com.example.piglin.HellBerserk;
+import com.example.silverfish.NetherSilverfish;
 import com.example.piglin.NetherBandEvents;
 import com.example.illager.IllagerPatrolEvents;
 import com.example.item.ModItems;
@@ -39,12 +41,14 @@ public class EvolvingThreats implements ModInitializer {
 		// Proceed with mild caution.
 
 		LOGGER.info("Hello Fabric world!");
+		ExtendedFeatures.register();
 		ModItems.register();
 		CorrosionArrowSkeleton.register();
 		FloatingTool.register();
 		DamagedGolem.register();
 		WhiteEyes.register();
 		HellBerserk.register();
+		NetherSilverfish.register();
 		NetherBandEvents.register();
 		WhiteEyesEvents.register();
 		EvolvingThreatsCommands.register();

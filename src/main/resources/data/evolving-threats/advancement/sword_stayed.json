@@ -1,5 +1,5 @@
 {
-  "parent": "evolving-threats:nether_tool",
+  "parent": "evolving-threats:root",
   "display": {
     "icon": { "id": "minecraft:iron_sword" },
     "title": { "translate": "advancements.evolving-threats.sword_stayed.title" },

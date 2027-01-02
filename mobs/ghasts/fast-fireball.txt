@@ -1,0 +1,43 @@
+FAST-FIREBALL GHAST
+===================
+
+Type: rare variant of the normal ghast. Looks vanilla. Happy ghast is not included.
+Code: ghast/FastGhast.java (chance, speed, command),
+     mixin/GhastFastMixin.java (mark and save),
+     mixin/GhastFastSpawnMixin.java (roll on spawn),
+     mixin/LargeFireballFastGhastMixin.java (faster ball).
+
+Scale: FIXED. From day 0. The moon does not change it.
+
+
+HOW IT WORKS
+------------
+1. On spawn, SPAWN_CHANCE (5%, one in twenty). FIXED: days and the moon do not change it.
+2. The ghast looks like a normal ghast. The tell is the fireball: it flies 4 times faster.
+3. Every shot from this ghast is fast. Charge time stays vanilla.
+4. Explosion, damage, fire, and hitting the ball back stay vanilla.
+   A ball that was hit back returns to normal speed, as in the vanilla game.
+5. After a world reload it stays a fast ghast.
+
+
+COMMAND
+-------
+  /etghast
+  /evolvingthreats spawn fast_ghast
+A ghast 12 blocks along the look, a bit above the ground. Needs operator rights.
+
+
+SETTINGS (FastGhast.java)
+-------------------------
+  ENABLED .................... true
+  SPAWN_CHANCE ............... 0.05 — 5%, one in twenty. FIXED from day 0
+  SPEED_MULTIPLIER ........... 4.0 — four times faster than a normal ghast ball
+
+
+TEST
+----
+1. /etghast. The ghast looks normal.
+2. Let it shoot: the ball reaches you much sooner than a normal ghast ball.
+3. The explosion is the same size as a normal ghast shot.
+4. Hit the ball back if you can: it flies back at normal speed.
+5. Summon several ghasts: about one in twenty should shoot fast balls.

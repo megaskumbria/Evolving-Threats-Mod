@@ -1,0 +1,44 @@
+ENDERMAN SCARE
+==============
+
+Type: ordinary enderman, even a calm one. Not a new mob.
+Code: enderman/EndermanScare.java (chance, range, jump, blindness),
+     mixin/EndermanScareMixin.java (server AI step).
+
+Scale: FIXED. From day 0. The moon does not change it.
+
+
+WHAT HAPPENS
+------------
+1. Every 30 seconds each enderman within 64 blocks of a player rolls 2%.
+   Calm and angry endermen both roll. Each one rolls on his own beat.
+2. On a lucky roll he teleports to a free spot 1–2 blocks from the player, any side.
+   He needs air for his height and solid ground. Water and lava are skipped.
+   If there is no such spot, nothing happens.
+3. The player gets Blindness for 5 seconds. Milk still clears it.
+4. This jump does not make him angry and he does not start hitting.
+   If the player then looks him in the eyes, the usual stare still angers him.
+5. Spectators are ignored. Creative still gets the scare.
+6. In the End this scare is off. Overworld and Nether still use it.
+
+
+SETTINGS (EndermanScare.java)
+-----------------------------
+  ENABLED .................... true
+  ROLL_EVERY_TICKS ........... 600 — every 30 seconds
+  SCARE_CHANCE ............... 0.02 — 2%, about one in fifty. FIXED from day 0
+  RANGE_BLOCKS ............... 64 — how far the player may be
+  LAND_MIN_BLOCKS ............ 1
+  LAND_MAX_BLOCKS ............ 2 — lands beside the player
+  LAND_TRIES ................. 8
+  BLINDNESS_SECONDS .......... 5
+
+
+TEST
+----
+1. Stand near a calm enderman and wait. Rarely he should blink next to you, with the teleport sound.
+2. The screen goes dark for about 5 seconds. He should not start hitting just from this jump.
+3. Drink milk: blindness ends at once.
+4. Look him in the eyes after the jump: he can still get angry the usual way.
+5. Stand in a 2-block-high hole: he should not appear inside the stone.
+6. In the End, wait near endermen: this scare jump and blindness should not happen.

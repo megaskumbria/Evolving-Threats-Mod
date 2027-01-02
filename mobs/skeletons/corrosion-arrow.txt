@@ -1,83 +1,100 @@
-СКЕЛЕТ СО СТРЕЛАМИ КОРРОЗИИ
-==========================
+CORROSION-ARROW SKELETON
+========================
 
-Тип: обычный скелет, зимогор, пустынный и маленький. Не новый моб в меню.
-Код: skeleton/CorrosionArrowSkeleton.java (шанс, дальность, коррозия, щит, команда),
-     skeleton/CorrosionEffect.java (иконка и название эффекта),
-     mixin/CorrosionSkeletonDataMixin.java (уровень на скелете),
-     mixin/CorrosionSkeletonSaveMixin.java (запись в мир),
-     mixin/AbstractSkeletonFastBowMixin.java (дальность, скорость, разброс),
-     mixin/SkeletonMixin.java (появление),
-     mixin/CorrosionArrowTickMixin.java (зелёный след),
-     mixin/CorrosionArrowHitMixin.java (попадание в игрока),
-     mixin/CorrosionShieldMixin.java (блок щитом),
-     mixin/CorrosionPlayerTickMixin.java (броня сыпется раз в секунду),
-     mixin/CorrosionMilkMixin.java (молоко не снимает эффект).
+Type: ordinary skeleton, stray, parched, and small. Not a new mob in the menu.
+Code: skeleton/CorrosionArrowSkeleton.java (chance, range, corrosion, shield, command),
+     skeleton/CorrosionEffect.java (effect icon and name),
+     mixin/CorrosionSkeletonDataMixin.java (level on the skeleton),
+     mixin/CorrosionSkeletonSaveMixin.java (saved in the world),
+     mixin/AbstractSkeletonFastBowMixin.java (range, speed, spread),
+     mixin/SkeletonMixin.java (spawn),
+     mixin/CorrosionArrowTickMixin.java (green trail),
+     mixin/CorrosionArrowHitMixin.java (hit on the player),
+     mixin/CorrosionShieldMixin.java (shield block),
+     mixin/CorrosionPlayerTickMixin.java (armor and hotbar wear once a second),
+     mixin/CorrosionMilkMixin.java (milk does not remove the effect).
 
 
-КАК РАБОТАЕТ
+HOW IT WORKS
 ------------
-1. Шанс SPAWN_CHANCE (0,5%, один из двухсот). FIXED: с первого дня, луна не двигает.
-   Обычный скелет, зимогор, пустынный и маленький. Болотный, иссушитель, рейд,
-   снайпер, капитан, василиск, «700 IQ» и скелет со случайными стрелами им не становятся.
-2. Сам скелет выглядит как обычный своего вида. Узнать можно по зелёному следу стрелы.
-3. Стреляет с 32 блоков. Замечает игрока с 40. Стрела летит быстрее обычной, чтобы долетать.
-   Точность выше обычного скелета, но не снайперская.
-   Быстрого лука нет. Горящей стрелы нет. Сила, Прочность и Откидывание, в том числе III–VIII, могут быть.
-4. При появлении уровень Коррозии I, II или III, поровну.
-5. Попадание в игрока вешает эффект Коррозия. I длится 6 секунд, II — 9, III — 12.
-   Новое попадание обновляет время. Более сильный уровень не сменяется слабым.
-   Молоко эффект не снимает. Креатив коррозию не получает.
-6. Пока эффект висит, раз в секунду окисляется надетая броня, кроме кожи.
-   Кожаный кусок в том же сете цел. Элитры, тыква и голова моба не окисляются.
-   Черепаший панцирь окисляется.
-   Коррозия III без чар «Прочность»: золото 10 сек, медь 14, железо и кольчуга 18,
-   черепаха 20, алмаз 24, незерит 36. II в полтора раза дольше, I в два раза дольше.
-   «Прочность» I / II / III растягивает время на 25% / 50% / 100%.
-7. Щит отбивает стрелу: здоровье и броня целы, Коррозия не вешается.
-   Каждый такой блок снимает четверть прочности щита. Свежий щит без «Прочности» ломается на 4-м блоке.
-   «Прочность» на щите растягивает запас так же, как на броне.
-8. По другим мобам стрела бьёт как обычная. Их броню не окисляет.
+1. From day 20. Chance grows: on day 20 one in 200, on day 100 one in 80. The moon shifts it.
+   None before day 20.
+   Ordinary skeleton, stray, parched, and small. Bogged, wither, raid,
+   sniper, captain, basilisk, “700 IQ”, and random-arrow skeletons do not become this.
+2. The skeleton looks like a normal one of its kind. The green arrow trail is the tell.
+   Random health from 35 to 50, not the usual 20–40. A small corrosion skeleton is also 35–50, not 10–16.
+3. Shoots from 32 blocks. Notices the player from 40. The arrow flies faster than normal so it can reach.
+   Accuracy is better than a normal skeleton, but not sniper-level.
+   No fast bow. No flaming arrow. Power, Unbreaking, and Punch, including III–VIII, can appear.
+4. On spawn, Corrosion level I, II, or III, equally likely.
+5. A hit on the player applies Corrosion. I lasts 6 seconds, II — 9, III — 12.
+   A new hit refreshes the time. A stronger level is not replaced by a weaker one.
+   Milk does not remove the effect. Creative does not get Corrosion.
+6. While the effect lasts, worn armor oxidizes once a second, except leather.
+   A leather piece in the same set stays intact. Elytra, pumpkin, and a mob head do not oxidize.
+   A turtle shell oxidizes.
+   Corrosion III without Unbreaking: gold 10 sec, copper 14, iron and chain 18,
+   turtle 20, diamond 24, netherite 36. II lasts one and a half times longer, I twice as long.
+   Unbreaking I / II / III stretches the time by 25% / 50% / 100%.
+   Every 3–4 seconds you hear hissing and cracking.
+7. While the effect lasts, tools and weapons in the hotbar also wear, twice as fast as armor
+   of the same material. The E inventory is not touched. Shield, food, and blocks in the hotbar stay intact.
+   Wood and stone do not break: wooden and stone tools, bow, crossbow, fishing rod, and brush.
+   An iron tool at Corrosion III without Unbreaking lasts about 9 sec, diamond about 12,
+   netherite about 18.
+8. A shield blocks the arrow: health and armor stay intact, Corrosion is not applied.
+   Each such block removes a quarter of the shield’s durability. A fresh shield without Unbreaking breaks on the 4th block.
+   Unbreaking on the shield stretches the reserve the same way as on armor.
+9. Against other mobs the arrow hits like a normal arrow. Their armor does not oxidize.
 
 
-КОМАНДА
+COMMAND
 -------
   /etcorrosion
   /etcorrosion 3
   /evolvingthreats spawn corrosion
   /evolvingthreats spawn corrosion 3
-Обычный скелет в 4 блоках по взгляду. Без числа уровень случайный. Нужны права оператора.
+An ordinary skeleton 4 blocks along the look. Without a number the level is random. Needs operator rights.
 
 
 SETTINGS (CorrosionArrowSkeleton.java)
 --------------------------------------
   ENABLED .................... true
-  SPAWN_CHANCE ............... 0.005 — 0,5%, один из двухсот. FIXED с первого дня
-  ATTACK_RANGE_BLOCKS ........ 32 — с какого расстояния стреляет
-  FOLLOW_RANGE ............... 40 — с какого расстояния видит
-  ARROW_SPEED ................ 2.4 — скорость стрелы, у обычного 1.6
-  INACCURACY ................. 1.5 — разброс. 0 = в точку. 6 = как обычный скелет
+  SPAWN_CHANCE_START ......... 0.005 — 0.5%, one in two hundred, on day 20
+  SPAWN_CHANCE ............... 0.0125 — 1.25%, one in eighty, on day 100
+  HEALTH_MIN ................. 35
+  HEALTH_MAX ................. 50
+  ATTACK_RANGE_BLOCKS ........ 32 — how far it shoots
+  FOLLOW_RANGE ............... 40 — how far it notices
+  ARROW_SPEED ................ 2.4 — arrow speed, vanilla is 1.6
+  INACCURACY ................. 1.5 — spread. 0 = dead on. 6 = like a normal skeleton
   DURATION_I_SECONDS ......... 6
   DURATION_II_SECONDS ........ 9
   DURATION_III_SECONDS ....... 12
-  GOLD_SECONDS_III ........... 10 — полный золотой сет без «Прочности»
+  GOLD_SECONDS_III ........... 10 — full gold set without Unbreaking
   COPPER_SECONDS_III ......... 14
-  IRON_SECONDS_III ........... 18 — железо и кольчуга
-  TURTLE_SECONDS_III ......... 20 — черепаший панцирь
+  IRON_SECONDS_III ........... 18 — iron and chain
+  TURTLE_SECONDS_III ......... 20 — turtle shell
   DIAMOND_SECONDS_III ........ 24
   NETHERITE_SECONDS_III ...... 36
-  UNBREAKING_I_TIME .......... 1.25 — Прочность I, +25% времени
+  UNBREAKING_I_TIME .......... 1.25 — Unbreaking I, +25% time
   UNBREAKING_II_TIME ......... 1.50
   UNBREAKING_III_TIME ........ 2.00
-  SHIELD_BLOCK_FRACTION ...... 0.25 — четверть щита за блок
-  DRAIN_INTERVAL_TICKS ....... 20 — раз в секунду
+  SHIELD_BLOCK_FRACTION ...... 0.25 — a quarter of the shield per block
+  DRAIN_INTERVAL_TICKS ....... 20 — once a second
+  HOTBAR_TIME_FACTOR ......... 0.5 — hotbar twice as fast as armor
+  SOUND_INTERVAL_MIN_SECONDS . 3
+  SOUND_INTERVAL_MAX_SECONDS . 4
 
 
-ТЕСТ
+TEST
 ----
-1. /etcorrosion 3. Стрела оставляет зелёный след. Скелет обычный на вид.
-2. Попади без щита в железной броне: появится Коррозия III, полоска брони поедет вниз.
-3. Выпей молоко: эффект останется.
-4. Закройся щитом: Коррозии нет, щит теряет прочность.
-5. Надень кожу: полоска кожи не едет.
-6. Отойди дальше 15 блоков: он всё ещё стреляет, примерно до 32.
+1. /etcorrosion 3. The arrow leaves a green trail. The skeleton looks normal. Health from 35 to 50.
+2. Get hit without a shield in iron armor: Corrosion III appears, the armor bar starts dropping.
+3. Drink milk: the effect stays.
+4. Raise a shield: no Corrosion, the shield loses durability.
+5. Wear leather: the leather bar does not drop.
+6. Walk farther than 15 blocks: it still shoots, roughly out to 32.
+7. Put an iron or diamond sword in the hotbar: the bar drops. A wooden or stone sword stays intact.
+   Move the sword into the E inventory: it stops dropping.
+8. While Corrosion lasts, hissing and cracking play every 3–4 seconds.

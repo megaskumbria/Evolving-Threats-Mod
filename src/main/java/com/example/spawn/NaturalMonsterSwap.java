@@ -1,5 +1,6 @@
 package com.example.spawn;
 
+import com.example.extended.ExtendedFeatures;
 import com.example.golem.DamagedGolem;
 import com.example.piglin.HellBerserk;
 import com.example.siege.SiegeNight;
@@ -24,6 +25,12 @@ public final class NaturalMonsterSwap {
 
 	public static EntityType<?> pick(Level level, EntityType<?> original, @Nullable BlockPos feet) {
 		if (!(level instanceof ServerLevel server) || original.getCategory() != MobCategory.MONSTER) {
+			return original;
+		}
+		if (!ExtendedFeatures.enabled(server)) {
+			if (server.dimension() == Level.OVERWORLD && SiegeNight.isWindowOpen(server)) {
+				return SiegeNight.swapForSiege(server, feet);
+			}
 			return original;
 		}
 		if (server.dimension() == Level.NETHER) {

@@ -1,0 +1,43 @@
+EXTENDED FEATURES
+=================
+
+Type: a world rule. Not a mob.
+Code: extended/ExtendedFeatures.java (the switch),
+     client/revive/ReviveSetupScreen.java (the Create World button),
+     spawn/NaturalMonsterSwap.java (floating tools, damaged golems, Hell Berserk),
+     skeleton/CorrosionArrowSkeleton.java,
+     silverfish/NetherSilverfish.java,
+     whiteeyes/WhiteEyesNight.java,
+     piglin/NetherBand.java (berserks in the nether band).
+
+Threat scale: not used. The world creator chooses on or off. Days and the moon do not change it.
+
+When Create World is pressed, the same screen as revive also asks whether to turn this on.
+The button starts on. Old worlds start on.
+
+WHAT STAYS WHEN IT IS OFF
+-------------------------
+Vanilla mobs and the changes to them: weapons, armor, sieges, and the rest of that list.
+Only things that are not in vanilla Minecraft stay away:
+corrosion skeletons, Hell Berserk, nether silverfish, White Eyes, floating tools, damaged golems.
+A nether band still comes. Without this switch its berserks are piglin brutes.
+Advancement cards for floating tools, the damaged golem, White Eyes, nether silverfish, explosive arrows, and corrosion arrows stay off the tab.
+The wither-skeleton sword card and the nether-band card stay. They hang from the tab root, so hiding the floating-tool cards does not hide them.
+
+COMMAND
+-------
+  /evolvingthreats extended
+  /evolvingthreats extended on
+Turns it on in a world where the button was off. Needs operator rights.
+The vanilla game rule screen can also change evolving-threats:extended.
+
+SETTINGS (ExtendedFeatures.java)
+--------------------------------
+  DEFAULT_ON ................. true — old worlds and new worlds start with this on
+
+TEST
+----
+1. Create a world, leave the button on: /etberserk and corrosion can still appear as before.
+2. Create a world, turn the button off: no corrosion, berserk, nether silverfish, White Eyes, floating tool, or damaged golem on their own.
+3. Siege and geared zombies still happen.
+4. /evolvingthreats extended on, then those custom mobs can appear again.

@@ -6,10 +6,12 @@ import com.example.client.spawnerhead.SpawnerHeadParticles;
 import com.example.client.revive.ReviveClient;
 import com.example.client.threat.ThreatHud;
 import com.example.client.tool.FloatingToolRenderer;
+import com.example.client.silverfish.NetherSilverfishRenderer;
 import com.example.client.whiteeyes.WhiteEyesRenderer;
 import com.example.golem.DamagedGolem;
 import com.example.piglin.HellBerserk;
 import com.example.tool.FloatingTool;
+import com.example.silverfish.NetherSilverfish;
 import com.example.whiteeyes.WhiteEyes;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
@@ -31,6 +33,7 @@ public class EvolvingThreatsClient implements ClientModInitializer {
 		renderer(DamagedGolem.TYPE, DamagedGolemRenderer::new);
 		renderer(WhiteEyes.TYPE, WhiteEyesRenderer::new);
 		renderer(HellBerserk.TYPE, HellBerserkRenderer::new);
+		renderer(NetherSilverfish.TYPE, NetherSilverfishRenderer::new);
 	}
 
 	/** Connects a mob type to the class that draws it. In 26.4 this is a client registry entry. */

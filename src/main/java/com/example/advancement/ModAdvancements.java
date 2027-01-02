@@ -15,9 +15,12 @@ import com.example.raid.RaidAnchor;
 import com.example.ritual.RitualBand;
 import com.example.siege.SiegeComposition;
 import com.example.skeleton.BasiliskSkeleton;
+import com.example.skeleton.CorrosionArrowSkeleton;
+import com.example.skeleton.ExplosiveArrowSkeleton;
 import com.example.skeleton.SmallSkeleton;
 import com.example.skeleton.SkeletonCaptain;
 import com.example.skeleton.SniperSkeleton;
+import com.example.silverfish.NetherSilverfish;
 import com.example.spiky.Spiky;
 import com.example.threat.ThreatData;
 import com.example.threat.ThreatScale;
@@ -27,6 +30,7 @@ import com.example.whiteeyes.WhiteEyes;
 import com.example.zombie.ZombieExcalibur;
 import com.example.zombie.ZombieMjolnir;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
@@ -250,8 +254,15 @@ public final class ModAdvancements {
 	 *   <li>glass_stare — 4 glass panes, 40 xp. A stare through glass angered him. An open stare does not count.</li>
 	 *   <li>nether_band — 1 golden apple, 100 xp. Both bands have appeared in the overworld: piglins, and wither skeletons. The reward waits for 2 out of 2.</li>
 	 *   <li>far_sight — 1 spyglass, 40 xp. A zombie noticed this player from past normal sight.</li>
+	 *   <li>nether_silverfish — 4 magma blocks, 40 xp. You killed a nether silverfish.</li>
+	 *   <li>explosive_skeleton — 4 gunpowder, 40 xp. You killed a skeleton with explosive arrows.</li>
+	 *   <li>corrosion_skeleton — 4 copper ingots, 40 xp. You killed a skeleton with corrosion arrows.</li>
+	 *   <li>explosive_blast — 1 shield, 40 xp. An explosive arrow's blast damaged you.</li>
+	 *   <li>corrosion_hit — 1 leather chestplate, 40 xp. A corrosion arrow damaged you. A shield block does not count.</li>
 	 * </ul>
-	 * Nothing is hidden. Parents in the JSON are only the tree: who is drawn after whom.
+	 * When extended features are on, nothing is hidden. Parents in the JSON are only the tree: who is drawn after whom.
+	 * When extended features are off, the floating-tool cards, the damaged-golem card, the White Eyes card,
+	 * and the five cards for nether silverfish, explosive arrows, and corrosion arrows stay off the tab.
 	 * The game shows the next two cards on a branch, the same way the vanilla tabs do.
 	 * Earning a card in the middle of a branch shows the path that leads to it.
 	 * A parent does not have to be done before the card can be earned.
@@ -346,6 +357,11 @@ public final class ModAdvancements {
 	private static final Identifier GLASS_STARE = EvolvingThreats.id("glass_stare");
 	private static final Identifier NETHER_BAND = EvolvingThreats.id("nether_band");
 	private static final Identifier FAR_SIGHT = EvolvingThreats.id("far_sight");
+	private static final Identifier NETHER_SILVERFISH = EvolvingThreats.id("nether_silverfish");
+	private static final Identifier EXPLOSIVE_SKELETON = EvolvingThreats.id("explosive_skeleton");
+	private static final Identifier CORROSION_SKELETON = EvolvingThreats.id("corrosion_skeleton");
+	private static final Identifier EXPLOSIVE_BLAST = EvolvingThreats.id("explosive_blast");
+	private static final Identifier CORROSION_HIT = EvolvingThreats.id("corrosion_hit");
 
 	/** Entity types that add to {@link #KILL_COUNT_FIRST} and the two cards after it. */
 	private static final EntityType<?>[] COUNTED_UNDEAD = {
@@ -408,6 +424,42 @@ public final class ModAdvancements {
 		// Join: a world already on day 80 should hand phases 1–3 immediately, not on the next day.
 		ServerPlayerEvents.JOIN.register(ModAdvancements::onJoin);
 		ServerTickEvents.END_LEVEL_TICK.register(ModAdvancements::tick);
+		// The explosive arrow itself deals no damage. The blast is what hurts.
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamageTaken, damageTaken, blocked) -> {
+			if (entity instanceof ServerPlayer player && damageTaken > 0.0f
+					&& ExplosiveArrowSkeleton.explosionFrom(source)) {
+				onExplosiveBlast(player);
+			}
+		});
+	}
+
+	/**
+	 * Cards that only make sense while extended features are on.
+	 * sword_stayed is not one of them: a wither skeleton with a netherite sword is not a new mob.
+	 */
+	public static boolean hiddenWhenExtendedOff(Identifier id) {
+		return FLOATING_TOOL.equals(id)
+				|| NETHER_TOOL.equals(id)
+				|| TOOL_SHAPES.equals(id)
+				|| HOSTILE_GOLEM.equals(id)
+				|| WHITE_EYES.equals(id)
+				|| NETHER_SILVERFISH.equals(id)
+				|| EXPLOSIVE_SKELETON.equals(id)
+				|| CORROSION_SKELETON.equals(id)
+				|| EXPLOSIVE_BLAST.equals(id)
+				|| CORROSION_HIT.equals(id);
+	}
+
+	/** Ask every online player to rebuild the tab, so the hidden cards appear or disappear. */
+	public static void refreshVisibility(MinecraftServer server) {
+		AdvancementHolder root = server.getAdvancements().get(ROOT);
+		if (root == null) {
+			return;
+		}
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			((PlayerAdvancementsDirtyAccessor) (Object) player.getAdvancements())
+					.evolvingthreats$markForVisibilityUpdate(root);
+		}
 	}
 
 	/**
@@ -433,6 +485,15 @@ public final class ModAdvancements {
 			if (scale != null && AdvancementMoments.smallEnough(scale.getBaseValue(), SmallSkeleton.SCALE)) {
 				grant(player, HALF_SIZE);
 			}
+			if (ExplosiveArrowSkeleton.isExplosive(skeleton)) {
+				grant(player, EXPLOSIVE_SKELETON);
+			}
+			if (CorrosionArrowSkeleton.isCorrosion(skeleton)) {
+				grant(player, CORROSION_SKELETON);
+			}
+		}
+		if (entity instanceof NetherSilverfish) {
+			grant(player, NETHER_SILVERFISH);
 		}
 		if (entity instanceof FloatingTool tool) {
 			grant(player, FLOATING_TOOL);
@@ -585,6 +646,20 @@ public final class ModAdvancements {
 	public static void onFarSight(ServerPlayer player) {
 		if (!player.isSpectator()) {
 			grant(player, FAR_SIGHT);
+		}
+	}
+
+	/** An explosive arrow's blast just damaged this player. A blast that dealt no damage does not count. */
+	public static void onExplosiveBlast(ServerPlayer player) {
+		if (!player.isSpectator()) {
+			grant(player, EXPLOSIVE_BLAST);
+		}
+	}
+
+	/** A corrosion arrow just damaged this player. A shield block does not count. */
+	public static void onCorrosionHit(ServerPlayer player) {
+		if (!player.isSpectator()) {
+			grant(player, CORROSION_HIT);
 		}
 	}
 

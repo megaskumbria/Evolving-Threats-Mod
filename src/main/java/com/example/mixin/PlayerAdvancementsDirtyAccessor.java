@@ -20,4 +20,7 @@ public interface PlayerAdvancementsDirtyAccessor {
 
 	@Invoker("markForVisibilityUpdate")
 	void evolvingthreats$markForVisibilityUpdate(AdvancementHolder advancement);
+
+	@Accessor("player")
+	net.minecraft.server.level.ServerPlayer evolvingthreats$getPlayer();
 }
